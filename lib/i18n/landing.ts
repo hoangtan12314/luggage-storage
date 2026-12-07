@@ -38,7 +38,7 @@ const en: LandingCopy = {
   },
   campuses: {
     notes: {
-      "campus-1": "Cooking classes",
+      "campus-1": "Rooms & cooking classes",
       "campus-2": "Rooms & luggage storage",
     },
   },

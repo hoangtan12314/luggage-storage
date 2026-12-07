@@ -33,13 +33,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     pathname === "/classes" ||
     pathname === "/vi/classes" ||
     pathname === "/luggage" ||
-    pathname === "/vi/luggage";
-  // The classes sub-pages (a class, the reserve form) sit on the same cream
-  // surface but have no hero photo, so their header is a normal in-flow bar.
-  const isCreamPage =
-    pathname.startsWith("/classes/") ||
-    pathname.startsWith("/vi/classes/") ||
-    pathname === "/checkout";
+    pathname === "/vi/luggage" ||
+    pathname === "/rooms" ||
+    pathname === "/vi/rooms";
 
   const links = [
     { href: `${base}/classes`, label: nav.cooking },
@@ -59,9 +55,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       className={cn(
         isHome
           ? "absolute inset-x-0 top-0 z-30 lg:static lg:border-b lg:border-cocoa/10 lg:bg-cream"
-          : isCreamPage
-            ? "border-b border-cocoa/10 bg-cream"
-            : "border-b bg-white"
+          : "border-b border-cocoa/10 bg-cream"
       )}
     >
       <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-14 lg:py-5">

@@ -2,7 +2,6 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import type { ClassTypeSlug } from "@/lib/config";
 
 export type AlbumPhoto = {
   /** Public URL, e.g. "/albums/coffee/01-pouring.jpg". */
@@ -16,7 +15,7 @@ const IMAGE_EXT = /\.(jpe?g|png|webp|avif)$/i;
 const ALBUMS_DIR = path.join(process.cwd(), "public", "albums");
 
 /**
- * A class's album is just a folder: public/albums/<class-slug>/. Every image in
+ * An album is just a folder: public/albums/<slug>/ (a class slug, or "room"). Every image in
  * it is shown, in filename order (name them 01-…, 02-… to control the order).
  * An optional captions.json maps a filename to its alt text:
  *   { "01-pouring.jpg": "Pouring water over the coffee filter" }
@@ -25,7 +24,7 @@ const ALBUMS_DIR = path.join(process.cwd(), "public", "albums");
  * height come from the files so mixed portrait/landscape photos lay out
  * without a config entry. Returns [] when the folder is missing or empty.
  */
-export async function getAlbum(slug: ClassTypeSlug, fallbackAlt: string): Promise<AlbumPhoto[]> {
+export async function getAlbum(slug: string, fallbackAlt: string): Promise<AlbumPhoto[]> {
   const dir = path.join(ALBUMS_DIR, slug);
   if (!fs.existsSync(dir)) return [];
 

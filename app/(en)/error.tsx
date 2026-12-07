@@ -15,7 +15,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="flex-1 bg-background">
+    <main className="flex-1">
       <div className="mx-auto max-w-lg px-6 py-16 text-center">
         <h1 className="text-2xl font-semibold text-foreground">
           Something went wrong

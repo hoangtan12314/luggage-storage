@@ -5,16 +5,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { FacebookIcon, InstagramIcon } from "@/components/social-icons";
 import {
   CAMPUSES,
   ESTABLISHED_YEAR,
   LOCATION,
   SOCIAL_LINKS,
   VIETNAMESE_ENABLED,
+  type SocialId,
 } from "@/lib/config";
 import { landingCopy } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n-routes";
+
+const SOCIAL_ICONS: Partial<Record<SocialId, React.ComponentType<{ className?: string }>>> = {
+  facebook: FacebookIcon,
+  instagram: InstagramIcon,
+};
 
 const LABEL: Record<Locale, string> = { en: "English", vi: "Tiếng Việt" };
 const LOCALES: Locale[] = ["en", "vi"];
@@ -107,7 +114,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 {c.follow}
               </h2>
               <ul className="mt-4 flex flex-wrap gap-2">
-                {social.map((link) => (
+                {social.map((link) => {
+                  const Icon = SOCIAL_ICONS[link.id] ?? ExternalLink;
+                  return (
                   <li key={link.id}>
                     <a
                       href={link.url}
@@ -116,11 +125,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                       aria-label={`${link.label} (${c.opensNewTab})`}
                       className="focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-cocoa/40 px-5 text-sm text-cocoa transition-colors duration-200 outline-none hover:bg-white/60 focus-visible:ring-2"
                     >
+                      <Icon aria-hidden className="size-4" />
                       {link.label}
-                      <ExternalLink aria-hidden className="size-3.5" />
                     </a>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </nav>
           )}

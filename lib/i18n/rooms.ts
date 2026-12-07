@@ -7,6 +7,8 @@ const en: RoomsCopy = {
       "Book a private room at Ngõ Saigon Homestay, District 1 — walking distance from Ben Thanh Market and Bui Vien Walking Street. Pay per night.",
   },
   hero: {
+    eyebrow: "Ngõ Saigon Homestay",
+    trust: ["Private ensuite room", "Air-conditioned", "Prime location"],
     h1: "A Room in the Heart of District 1",
     subhead: "Rest easy, explore easier.",
     tagline:
@@ -14,6 +16,17 @@ const en: RoomsCopy = {
   },
   intro:
     "Ngõ Saigon Homestay has 3 private rooms above the luggage counter, in the same building you already know for luggage storage — walking distance from Ben Thanh Market, Bui Vien Walking Street, De Tham, and Pham Ngu Lao backpacker district. Book by the night, pay on arrival.",
+  gallery: {
+    heading: "Take a look inside",
+    alt: "Private room at Ngõ Saigon Homestay",
+    album: {
+      label: "Room photos",
+      previous: "Previous photo",
+      next: "Next photo",
+      open: "Open photo {n} of {total}",
+    },
+  },
+  details: { checkIn: "Check-in from", checkOut: "Check-out by", guests: "Guests" },
   amenitiesHeading: "What's included",
   amenities: ["Air conditioning", "Ensuite bathroom", "Free WiFi", "Daily housekeeping"],
   rateHeading: "Room rate",
@@ -35,7 +48,7 @@ const en: RoomsCopy = {
       {
         question: "What time is check-in and check-out?",
         answer:
-          "Standard check-in is from 14:00 and check-out is by 12:00. Let us know if you need earlier or later — we'll do our best to accommodate.",
+          "Standard check-in is from 13:00 and check-out is by 12:00. Let us know if you need earlier or later — we'll do our best to accommodate.",
       },
       {
         question: "How many guests can stay in a room?",
@@ -65,6 +78,8 @@ const vi: RoomsCopy = {
       "Đặt phòng riêng tại Ngõ Saigon Homestay, Quận 1 — chỉ vài phút đi bộ từ Chợ Bến Thành và phố đi bộ Bùi Viện. Thanh toán theo đêm.",
   },
   hero: {
+    eyebrow: "Ngõ Saigon Homestay",
+    trust: ["Phòng riêng khép kín", "Có máy lạnh", "Vị trí trung tâm"],
     h1: "Phòng Nghỉ Ngay Trung Tâm Quận 1",
     subhead: "Nghỉ ngơi thoải mái, khám phá dễ dàng.",
     tagline:
@@ -72,6 +87,17 @@ const vi: RoomsCopy = {
   },
   intro:
     "Ngõ Saigon Homestay có 3 phòng riêng ngay phía trên quầy gửi hành lý, trong cùng toà nhà bạn đã biết đến — chỉ vài bước chân từ Chợ Bến Thành, phố đi bộ Bùi Viện, Đề Thám và khu Phạm Ngũ Lão. Đặt phòng theo đêm, thanh toán khi nhận phòng.",
+  gallery: {
+    heading: "Xem phòng bên trong",
+    alt: "Phòng riêng tại Ngõ Saigon Homestay",
+    album: {
+      label: "Ảnh phòng",
+      previous: "Ảnh trước",
+      next: "Ảnh sau",
+      open: "Mở ảnh {n} trên {total}",
+    },
+  },
+  details: { checkIn: "Nhận phòng từ", checkOut: "Trả phòng trước", guests: "Số khách" },
   amenitiesHeading: "Tiện nghi bao gồm",
   amenities: ["Máy lạnh", "Nhà vệ sinh khép kín", "WiFi miễn phí", "Dọn phòng hàng ngày"],
   rateHeading: "Giá phòng",
@@ -93,7 +119,7 @@ const vi: RoomsCopy = {
       {
         question: "Giờ nhận phòng và trả phòng là mấy giờ?",
         answer:
-          "Nhận phòng tiêu chuẩn từ 14:00 và trả phòng trước 12:00. Hãy cho chúng tôi biết nếu bạn cần sớm hơn hoặc muộn hơn — chúng tôi sẽ cố gắng sắp xếp.",
+          "Nhận phòng tiêu chuẩn từ 13:00 và trả phòng trước 12:00. Hãy cho chúng tôi biết nếu bạn cần sớm hơn hoặc muộn hơn — chúng tôi sẽ cố gắng sắp xếp.",
       },
       {
         question: "Mỗi phòng ở được bao nhiêu khách?",

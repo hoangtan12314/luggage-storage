@@ -1,7 +1,5 @@
+import { PageSkeleton } from "@/components/page-skeleton";
+
 export default function Loading() {
-  return (
-    <main className="flex flex-1 items-center justify-center bg-background">
-      <p className="text-sm text-muted-foreground">Loading…</p>
-    </main>
-  );
+  return <PageSkeleton label="Loading page" />;
 }

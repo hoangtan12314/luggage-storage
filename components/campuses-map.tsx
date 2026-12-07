@@ -21,10 +21,13 @@ export function CampusesMap({
   copy,
   notes,
   locale,
+  extraPhones = [],
 }: {
   copy: HomeCopy["findUs"];
   notes: LandingCopy["campuses"]["notes"];
   locale: Locale;
+  /** More numbers to show beside the shop's own (e.g. the rooms line). */
+  extraPhones?: string[];
 }) {
   const [shown, setShown] = useState<Partial<Record<CampusId, boolean>>>({});
 
@@ -64,13 +67,16 @@ export function CampusesMap({
                     <Clock aria-hidden className="size-4 shrink-0" />
                     {LOCATION.hours}
                   </p>
-                  <a
-                    href={`tel:${LOCATION.phone.replace(/\s/g, "")}`}
-                    className="text-cocoa-muted flex items-center gap-2 hover:text-cocoa"
-                  >
-                    <Phone aria-hidden className="size-4 shrink-0" />
-                    {LOCATION.phone}
-                  </a>
+                  {[LOCATION.phone, ...extraPhones].map((number) => (
+                    <a
+                      key={number}
+                      href={`tel:${number.replace(/\s/g, "")}`}
+                      className="text-cocoa-muted flex min-h-6 items-center gap-2 hover:text-cocoa"
+                    >
+                      <Phone aria-hidden className="size-4 shrink-0" />
+                      {number}
+                    </a>
+                  ))}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

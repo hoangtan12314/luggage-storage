@@ -121,11 +121,36 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* The whole site sits on cream, not white. The page background (html + body) is what shows
+     before a page's own content paints, behind the loading skeleton and while overscrolling, so
+     leaving it white made every navigation flash white. Pages still lay their own cream gradient
+     over it. */
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: var(--cream);
   }
   html {
     @apply font-sans;
+    background-color: var(--cream);
+  }
+}
+
+/* The loading skeleton fades in after a short delay, so a navigation that finishes quickly
+   never flashes it (reduced motion: no fade, the delay still applies). */
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.skeleton-in {
+  animation: skeleton-in 200ms ease-out 150ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-in {
+    animation-duration: 0.01ms;
   }
 }
 /* Brand accents, keyed to the requested #f9a61c.

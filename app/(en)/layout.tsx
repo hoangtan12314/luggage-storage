@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Montserrat } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
@@ -24,6 +24,9 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Cream browser chrome on phones, matching the page background (no white bars while loading).
+export const viewport: Viewport = { themeColor: "#f8ede1" };
 
 export const metadata: Metadata = {
   ...buildBaseMetadata(),

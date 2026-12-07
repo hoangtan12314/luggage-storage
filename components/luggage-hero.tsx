@@ -1,8 +1,7 @@
-import { Clock, MapPin, ShieldCheck } from "lucide-react";
-import type { HomeCopy } from "@/lib/i18n";
+import { Clock, MapPin, ShieldCheck, type LucideIcon } from "lucide-react";
 
 /**
- * Luggage page hero. Desktop: headline, trust points and the price table
+ * Hero shared by the luggage and rooms pages. Desktop: headline, trust points and the price table
  * stack in the left column, with the booking card (`children`) spanning both
  * rows on the right. Mobile: headline, then the card, then the price table
  * (grid order = DOM order). The trust points show from lg up.
@@ -10,15 +9,16 @@ import type { HomeCopy } from "@/lib/i18n";
 export function LuggageHero({
   hero,
   rates,
+  icons = [ShieldCheck, Clock, MapPin],
   children,
 }: {
-  hero: HomeCopy["hero"];
+  hero: { eyebrow: string; h1: string; subhead: string; trust: string[] };
+  /** One icon per trust point (the luggage page's by default). */
+  icons?: LucideIcon[];
   /** The price table, shown under the trust points on desktop and after the card on mobile. */
   rates: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const trustIcons = [ShieldCheck, Clock, MapPin];
-
   return (
     <section className="relative isolate mx-auto max-w-[1500px] px-4 pt-24 pb-8 sm:px-6 lg:px-14 lg:pt-6 lg:pb-8">
       <div className="lg:grid lg:grid-cols-[1.08fr_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-6">
@@ -37,7 +37,7 @@ export function LuggageHero({
 
           <ul className="mt-8 hidden gap-8 lg:flex">
             {hero.trust.map((label, i) => {
-              const Icon = trustIcons[i];
+              const Icon = icons[i];
               return (
                 <li key={label} className="flex flex-col items-center gap-2 text-center text-sm text-cocoa">
                   <span className="bg-gold/35 flex size-14 items-center justify-center rounded-full">

@@ -232,8 +232,15 @@ export type ClassesCopy = {
 /** Copy for the "/rooms" room-booking page. */
 export type RoomsCopy = {
   meta: { title: string; description: string };
-  hero: { h1: string; subhead: string; tagline: string };
+  hero: { eyebrow: string; h1: string; subhead: string; tagline: string; trust: string[] };
   intro: string;
+  /** The photo album section (photos live in public/albums/room/). */
+  gallery: {
+    heading: string;
+    alt: string;
+    album: { label: string; previous: string; next: string; open: string };
+  };
+  details: { checkIn: string; checkOut: string; guests: string };
   amenitiesHeading: string;
   amenities: string[];
   rateHeading: string;

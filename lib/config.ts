@@ -95,24 +95,21 @@ export const CAMPUSES: Campus[] = [CAMPUS_1, CAMPUS_2];
 /** The year the shop opened — shown as "Since 2021" and in the © range. */
 export const ESTABLISHED_YEAR = 2021;
 
-export type SocialId = "facebook" | "instagram" | "getyourguide" | "klook";
+export type SocialId = "facebook" | "instagram" | "klook";
 
 /**
  * Where else the shop can be found. A link with an empty `url` is simply not
- * shown, so nothing in the footer ever points at a placeholder.
+ * shown.
  *
- * TODO: add the Facebook, Instagram and Klook URLs. The GetYourGuide link is
- * the owner's spring-roll listing (tracking parameters removed); swap it for
- * the provider page if there is one.
+ * TODO: replace the Facebook and Instagram placeholders (the networks' home
+ * pages) with the shop's own page URLs, and add Klook's.
  */
+/** A second number guests can call about rooms, shown on the rooms page next to the shop's. */
+export const ROOM_EXTRA_PHONE = "+84 909 991 731";
+
 export const SOCIAL_LINKS: { id: SocialId; label: string; url: string }[] = [
-  { id: "facebook", label: "Facebook", url: "" },
-  { id: "instagram", label: "Instagram", url: "" },
-  {
-    id: "getyourguide",
-    label: "GetYourGuide",
-    url: "https://www.getyourguide.com/ho-chi-minh-city-l272/ho-chi-minh-city-vietnamese-spring-roll-cooking-class-t1092649/",
-  },
+  { id: "facebook", label: "Facebook", url: "https://www.facebook.com/" },
+  { id: "instagram", label: "Instagram", url: "https://www.instagram.com/" },
   { id: "klook", label: "Klook", url: "" },
 ];
 
@@ -199,7 +196,7 @@ export const ROOM: RoomConfig = {
   capacity: "Up to 2 guests",
   nightly: 450_000,
   inventory: 3,
-  checkInTime: "14:00",
+  checkInTime: "13:00",
   checkOutTime: "12:00",
   amenities: [
     "Air conditioning",

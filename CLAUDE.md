@@ -263,7 +263,14 @@ Consequences when adding routes:
   reads the default drop-off/pick-up on the client (`useSyncExternalStore`) — the page is
   cached, so computing "now" in render caused a hydration mismatch. The hero photo
   `public/luggage-service.jpg` is only 678 px wide (a larger one would look sharper).
-  `/checkout` (luggage + rooms) now uses the same cream style: `CheckoutForm` is a two-column form+summary like the class reserve form (manual `startTransition` dispatch, error summary, client validation) and takes the server-rendered summary as a prop. `/rooms` and the `/booking/[ref]` confirmation still use the older white style.
+  `/checkout` (luggage + rooms) now uses the same cream style: `CheckoutForm` is a two-column form+summary like the class reserve form (manual `startTransition` dispatch, error summary, client validation) and takes the server-rendered summary as a prop. The `/booking/[ref]` confirmation still uses the older white style.
+- **Room page** (`/rooms`, `components/rooms-page.tsx`) uses the same cream design and `LuggageHero`
+  (with its own icons) as the luggage page: hero + `RoomWidget` card (dates read on the client
+  like `BookingWidget`), then a "Take a look inside" section — the room album
+  beside intro/amenities/check-in (13:00) and check-out (12:00) times — then `CampusesMap` with both
+  campuses and the extra rooms number (`ROOM_EXTRA_PHONE`), and the FAQ. The album is the folder
+  **`public/albums/room/`** (same rules as class albums below); while it is empty the section
+  shows `public/accommodation-service.jpg`.
 - **Class albums** (`lib/albums.ts`, `components/album-carousel.tsx`): a class's photo
   album is just the folder `public/albums/<coffee|cocoa|spring-roll>/` — every image in
   it, in filename order (`01-…`, `02-…`), optional `captions.json` (`{"01-x.jpg": "alt"}`)
@@ -279,8 +286,9 @@ Consequences when adding routes:
   in `lib/config.ts`). Gotcha: in `next dev`, open the site via `localhost`, not
   `127.0.0.1` — the latter is a blocked dev origin and the page never hydrates.
 - **Social links** (`SOCIAL_LINKS` in `lib/config.ts`): only links with a URL are
-  shown in the footer. Facebook, Instagram and Klook URLs are still empty (TODO);
-  GetYourGuide points at the spring-roll listing. `ESTABLISHED_YEAR` (2021) drives
+  shown in the footer, each with an icon (`components/social-icons.tsx` — lucide no longer has
+  brand icons). Facebook and Instagram are **placeholders** (the networks' home pages — TODO: the
+  shop's own pages); Klook is still empty. GetYourGuide was removed from the footer. `ESTABLISHED_YEAR` (2021) drives
   the "Since 2021" badge and the © range, whose end year is read on the client.
 - Opening hours (currently the free text "All day"; JSON-LD has no
   `openingHoursSpecification` until this is confirmed).
@@ -292,6 +300,13 @@ Consequences when adding routes:
   until real reviews exist — inventing them violates Google's guidelines.
 
 ## Layout notes
+
+- **No white flash:** the page background (`html`/`body` in `app/globals.css`) is cream, not
+  white, and the header is always cream — pages only lay their gradient over it. Loading is
+  `components/page-skeleton.tsx` (cream + grey shapes in the hero layout, fades in after 150 ms so
+  fast navigations don't flash it, `aria-busy`, no pulse under reduced motion), used by
+  `app/(en|vi)/loading.tsx`. Both layouts set `viewport.themeColor` to the cream. Don't put
+  `bg-white`/`bg-background` on a page's `main`, or the white comes back.
 
 - The hero (`landing-hero.tsx`, `classes-page.tsx`) is capped at `max-w-[1500px]`
   like the header and cards, so the photo stops growing on very wide screens;

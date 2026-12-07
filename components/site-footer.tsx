@@ -10,7 +10,7 @@ import {
   CAMPUSES,
   ESTABLISHED_YEAR,
   LOCATION,
-  SOCIAL_LINKS,
+  SOCIAL_GROUPS,
   VIETNAMESE_ENABLED,
   type SocialId,
 } from "@/lib/config";
@@ -51,8 +51,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const year = useCurrentYear();
   const c = landingCopy[locale].footer;
 
-  // A link with no URL yet is simply not shown.
-  const social = SOCIAL_LINKS.filter((link) => link.url);
+  // A link with no URL yet is simply not shown, and a brand with none is left out.
+  const groups = SOCIAL_GROUPS.map((group) => ({
+    ...group,
+    links: group.links.filter((link) => link.url),
+  })).filter((group) => group.links.length > 0);
   const range = year > ESTABLISHED_YEAR ? `${ESTABLISHED_YEAR}–${year}` : `${ESTABLISHED_YEAR}`;
 
   return (
@@ -107,30 +110,38 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </ul>
           </div>
 
-          {/* Elsewhere */}
-          {social.length > 0 && (
+          {/* Elsewhere: one small group per brand, each with short icon buttons. */}
+          {groups.length > 0 && (
             <nav aria-label={c.follow}>
               <h2 className="font-display text-lg font-semibold tracking-tight text-cocoa">
                 {c.follow}
               </h2>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {social.map((link) => {
-                  const Icon = SOCIAL_ICONS[link.id] ?? ExternalLink;
-                  return (
-                  <li key={link.id}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${link.label} (${c.opensNewTab})`}
-                      className="focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-cocoa/40 px-5 text-sm text-cocoa transition-colors duration-200 outline-none hover:bg-white/60 focus-visible:ring-2"
-                    >
-                      <Icon aria-hidden className="size-4" />
-                      {link.label}
-                    </a>
+              <ul className="mt-4 space-y-5">
+                {groups.map((group) => (
+                  <li key={group.name}>
+                    <p className="text-sm leading-snug font-semibold text-cocoa">{group.name}</p>
+                    <p className="text-xs">{group.note[locale]}</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {group.links.map((link) => {
+                        const Icon = SOCIAL_ICONS[link.id] ?? ExternalLink;
+                        return (
+                          <li key={link.id}>
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${link.label}, ${group.name} (${c.opensNewTab})`}
+                              className="focus-visible:ring-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-cocoa/40 px-4 text-sm text-cocoa transition-colors duration-200 outline-none hover:bg-white/60 focus-visible:ring-2"
+                            >
+                              <Icon aria-hidden className="size-4" />
+                              {link.label}
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </li>
-                  );
-                })}
+                ))}
               </ul>
             </nav>
           )}

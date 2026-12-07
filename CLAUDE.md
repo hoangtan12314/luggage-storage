@@ -285,10 +285,11 @@ Consequences when adding routes:
   recompresses — idempotent. The card posters on `/classes` are separate (`CLASS_POSTERS`
   in `lib/config.ts`). Gotcha: in `next dev`, open the site via `localhost`, not
   `127.0.0.1` — the latter is a blocked dev origin and the page never hydrates.
-- **Social links** (`SOCIAL_LINKS` in `lib/config.ts`): only links with a URL are
+- **Social links** (`SOCIAL_GROUPS` in `lib/config.ts`): only links with a URL are
   shown in the footer, each with an icon (`components/social-icons.tsx` — lucide no longer has
-  brand icons). Facebook and Instagram are **placeholders** (the networks' home pages — TODO: the
-  shop's own pages); Klook is still empty. GetYourGuide was removed from the footer. `ESTABLISHED_YEAR` (2021) drives
+  brand icons). `SOCIAL_GROUPS` groups them per brand (the homestay and the workshops each have
+  their own Facebook/Instagram; the footer shows a group per brand). Links still empty: the homestay's
+  Instagram and Klook (TODO). GetYourGuide was removed from the footer. `ESTABLISHED_YEAR` (2021) drives
   the "Since 2021" badge and the © range, whose end year is read on the client.
 - Opening hours (currently the free text "All day"; JSON-LD has no
   `openingHoursSpecification` until this is confirmed).

@@ -97,20 +97,48 @@ export const ESTABLISHED_YEAR = 2021;
 
 export type SocialId = "facebook" | "instagram" | "klook";
 
-/**
- * Where else the shop can be found. A link with an empty `url` is simply not
- * shown.
- *
- * TODO: replace the Facebook and Instagram placeholders (the networks' home
- * pages) with the shop's own page URLs, and add Klook's.
- */
 /** A second number guests can call about rooms, shown on the rooms page next to the shop's. */
 export const ROOM_EXTRA_PHONE = "+84 909 991 731";
 
-export const SOCIAL_LINKS: { id: SocialId; label: string; url: string }[] = [
-  { id: "facebook", label: "Facebook", url: "https://www.facebook.com/" },
-  { id: "instagram", label: "Instagram", url: "https://www.instagram.com/" },
-  { id: "klook", label: "Klook", url: "" },
+export type SocialLink = { id: SocialId; label: string; url: string };
+
+/**
+ * The shop's social pages, grouped by brand: the homestay and the workshops each have their
+ * own, and the footer shows them as two small groups (name, a one-line description, then
+ * short icon buttons). A link with an empty `url` is simply not shown.
+ *
+ * TODO: add the homestay's Instagram and the Klook link when they exist.
+ */
+export const SOCIAL_GROUPS: { name: string; note: LocalizedText; links: SocialLink[] }[] = [
+  {
+    name: "Ngõ Saigon Homestay",
+    note: { en: "Rooms & luggage storage", vi: "Phòng nghỉ & gửi hành lý" },
+    links: [
+      {
+        id: "facebook",
+        label: "Facebook",
+        url: "https://www.facebook.com/p/Ng%C3%B5-Saigon-Homestay-100066756408855/",
+      },
+      { id: "instagram", label: "Instagram", url: "" },
+    ],
+  },
+  {
+    name: "Handcrafted Vietnam Workshops",
+    note: { en: "Cooking classes", vi: "Lớp nấu ăn" },
+    links: [
+      {
+        id: "facebook",
+        label: "Facebook",
+        url: "https://www.facebook.com/profile.php?id=61583548179828",
+      },
+      {
+        id: "instagram",
+        label: "Instagram",
+        url: "https://www.instagram.com/ngosaigon.handcraftedworkshop",
+      },
+      { id: "klook", label: "Klook", url: "" },
+    ],
+  },
 ];
 
 /**

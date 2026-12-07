@@ -17,11 +17,11 @@ import { getAlbum } from "@/lib/albums";
 import { cn } from "@/lib/utils";
 import type { ClassType } from "@/lib/config";
 import { formatDurationRange, formatHours } from "@/lib/class-format";
-import { classesCopy } from "@/lib/i18n";
+import { classesCopy, landingCopy } from "@/lib/i18n";
 import { localizeWorkshop } from "@/lib/i18n/class-content";
 import type { Locale } from "@/lib/i18n";
 import { formatVnd } from "@/lib/money";
-import { buildClassTypeJsonLd, jsonLdScript } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildClassTypeJsonLd, jsonLdScript } from "@/lib/seo";
 
 const fill = (template: string, values: Record<string, string | number>) =>
   Object.entries(values).reduce(
@@ -69,6 +69,18 @@ export async function ClassDetailPage({ type, locale }: { type: ClassType; local
 
   return (
     <main className="from-cream to-cream-2 flex-1 bg-gradient-to-b pb-24 lg:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(
+            buildBreadcrumbJsonLd([
+              { name: LOCATION.shortName, path: base || "/" },
+              { name: landingCopy[locale].nav.cooking, path: `${base}/classes` },
+              { name: type.title, path: `${base}/classes/${type.slug}` },
+            ])
+          ),
+        }}
+      />
       {jsonLd && (
         <script
           type="application/ld+json"

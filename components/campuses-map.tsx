@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Clock, ExternalLink, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CAMPUS_2, CAMPUSES, LOCATION } from "@/lib/config";
+import { CAMPUSES, LOCATION } from "@/lib/config";
 import type { CampusId } from "@/lib/config";
 import type { HomeCopy, LandingCopy, Locale } from "@/lib/i18n";
 import { mapsEmbedUrl, mapsLinkUrl } from "@/lib/maps";
@@ -40,11 +40,8 @@ export function CampusesMap({
 
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         {CAMPUSES.map((campus) => {
-          // Campus 2 is the homestay, so it keeps using the shop's exact map
-          // query (coordinates once MAP.coords is filled in).
-          // Google finds Vietnamese addresses most reliably, so the map query
-          // uses that form whatever language the page is in.
-          const mapAddress = campus.id === CAMPUS_2.id ? undefined : campus.address.vi;
+          // Point the map at the door itself: an alley address can geocode to the street.
+          const mapAddress = `${campus.coords.lat},${campus.coords.lng}`;
           return (
             <div
               key={campus.id}

@@ -3,6 +3,7 @@ import { CampusesMap } from "@/components/campuses-map";
 import { LandingHero } from "@/components/landing-hero";
 import { ServiceCard } from "@/components/service-card";
 import { copy, landingCopy } from "@/lib/i18n";
+import { buildOrganizationJsonLd, jsonLdScript } from "@/lib/seo";
 import type { Locale } from "@/lib/i18n";
 
 /**
@@ -19,6 +20,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
   return (
     <main className="flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(buildOrganizationJsonLd()) }}
+      />
       <div className="from-cream to-cream-2 bg-gradient-to-b">
         <LandingHero copy={c} base={base} />
 

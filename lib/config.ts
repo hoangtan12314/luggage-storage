@@ -26,6 +26,11 @@ const CAMPUS_1_ADDRESS: LocalizedText = {
   vi: "104/23 Bùi Viện, Phường Phạm Ngũ Lão, Quận 1, Thành phố Hồ Chí Minh, Việt Nam",
 };
 
+// Exact door positions, copied from Google Maps (right-click the door). Used for the maps and the
+// structured data, since an alley address ("104/23", "199/14") can geocode to the street instead.
+const CAMPUS_1_COORDS = { lat: 10.767147494126277, lng: 106.69275378188507 };
+const CAMPUS_2_COORDS = { lat: 10.767749188406782, lng: 106.69371375672112 };
+
 const CAMPUS_2_ADDRESS: LocalizedText = {
   en: "199/14 De Tham, Ben Thanh Ward, District 1, Ho Chi Minh City, Vietnam",
   vi: "199/14 Đề Thám, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh, Việt Nam",
@@ -41,26 +46,19 @@ export const LOCATION = {
   city: "Ho Chi Minh City",
   country: "VN",
   timezone: "Asia/Ho_Chi_Minh",
-  // TODO: confirm with the shop — not stated on the poster.
+  // Free text shown on the site. TODO: confirm with the shop — not stated on the poster.
   hours: "All day",
   phone: "+84 9333 63 173",
-  // TODO: real coordinates from Google Maps — placeholder is central District 1.
-  geo: { lat: 10.7716, lng: 106.698 },
+  // Campus 2 (the homestay) — see CAMPUS_2_COORDS.
+  geo: CAMPUS_2_COORDS,
 };
 
 /**
- * Where the "Find us" map points.
- *
- * TODO: paste the shop's exact coordinates here (Google Maps -> right-click
- * your door -> click the lat/lng to copy). While this is null the map falls
- * back to geocoding LOCATION.address, which for an alley address like
- * "199/14 De Tham" may resolve to the street entrance rather than the door.
- *
- * Setting this should also replace the LOCATION.geo placeholder above, which
- * the SelfStorage JSON-LD publishes.
+ * Where the single-location "Find us" map (luggage page) points: the homestay's door. While
+ * this is null the map falls back to geocoding LOCATION.address.
  */
 export const MAP: { coords: { lat: number; lng: number } | null } = {
-  coords: null,
+  coords: CAMPUS_2_COORDS,
 };
 
 export type CampusId = "campus-1" | "campus-2";
@@ -70,6 +68,8 @@ export type Campus = {
   name: string;
   /** Full address in each language. */
   address: LocalizedText;
+  /** The door's exact position (latitude, longitude). */
+  coords: { lat: number; lng: number };
 };
 
 /**
@@ -82,18 +82,29 @@ export const CAMPUS_1: Campus = {
   id: "campus-1",
   name: "Campus 1",
   address: CAMPUS_1_ADDRESS,
+  coords: CAMPUS_1_COORDS,
 };
 
 export const CAMPUS_2: Campus = {
   id: "campus-2",
   name: "Campus 2",
   address: CAMPUS_2_ADDRESS,
+  coords: CAMPUS_2_COORDS,
 };
 
 export const CAMPUSES: Campus[] = [CAMPUS_1, CAMPUS_2];
 
 /** The year the shop opened — shown as "Since 2021" and in the © range. */
 export const ESTABLISHED_YEAR = 2021;
+
+/**
+ * Opening hours as structured data for Google (every day). The shop is open all day (owner
+ * confirmed), so 00:00–23:59. Set to null to publish no hours.
+ */
+export const OPENING_HOURS: { opens: string; closes: string } | null = {
+  opens: "00:00",
+  closes: "23:59",
+};
 
 export type SocialId = "facebook" | "instagram" | "klook";
 

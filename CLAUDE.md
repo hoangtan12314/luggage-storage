@@ -292,9 +292,14 @@ Consequences when adding routes:
   Instagram and Klook (TODO). GetYourGuide was removed from the footer. `ESTABLISHED_YEAR` (2021) drives
   the "Since 2021" badge and the © range, whose end year is read on the client.
 - Opening hours (currently the free text "All day"; JSON-LD has no
-  `openingHoursSpecification` until this is confirmed).
-- Geo coordinates (a central District 1 placeholder, shared by both the
-  `SelfStorage` and `LodgingBusiness` JSON-LD).
+  `openingHoursSpecification` unless `OPENING_HOURS` in `lib/config.ts` is set — it is 00:00–23:59, the owner confirmed "all day").
+- **Structured data** (`lib/seo.ts`): Organization on the landing page; SelfStorage / LodgingBusiness (with
+  `image`, `sameAs` = the homestay's social pages, rooms phone numbers + check-in/out times) and FAQ on
+  luggage/rooms; Service + BreadcrumbList on class pages (provider `sameAs` = the workshops' pages). `sameAs`
+  comes from `SOCIAL_GROUPS`, so filling a link there updates the markup too.
+- Geo coordinates are the real door positions (`Campus.coords`, from Google Maps): `LOCATION.geo`/`MAP.coords` = Campus 2,
+  used by the SelfStorage/LodgingBusiness JSON-LD and the maps; the class provider and the landing
+  Organization use each campus's own. The campus maps are queried by `lat,lng`, not by address.
 - Walking times to Ben Thanh Market / Bui Vien — `lib/i18n/` deliberately uses
   qualitative phrasing ("walking distance") rather than fabricated minutes.
 - No `aggregateRating` in either service's JSON-LD, and none should be added

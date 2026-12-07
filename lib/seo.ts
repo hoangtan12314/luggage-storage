@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import {
+  CAMPUSES,
   CLASS_TYPES,
+  getCampus,
   getClassType,
   getMeetingAddress,
   LOCATION,
+  OPENING_HOURS,
   ROOM,
+  ROOM_EXTRA_PHONE,
   SITE_URL,
+  SOCIAL_GROUPS,
   SIZES,
   VIETNAMESE_ENABLED,
 } from "./config";
@@ -99,6 +104,72 @@ export const noIndexMetadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+const HOMESTAY_NAME = "Ngõ Saigon Homestay";
+const WORKSHOPS_NAME = "Handcrafted Vietnam Workshops";
+
+/** The shop's social pages (non-empty links only) — `sameAs` ties them to the site for Google. */
+function socialUrls(groupName?: string): string[] {
+  return SOCIAL_GROUPS.filter((g) => !groupName || g.name === groupName)
+    .flatMap((g) => g.links)
+    .map((l) => l.url)
+    .filter(Boolean);
+}
+
+/** Opening hours for the structured data — nothing until OPENING_HOURS is confirmed. */
+function openingHoursJsonLd() {
+  if (!OPENING_HOURS) return {};
+  return {
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: OPENING_HOURS.opens,
+      closes: OPENING_HOURS.closes,
+    },
+  };
+}
+
+/** Organization data for the landing page: name, logo and every social page. */
+export function buildOrganizationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: LOCATION.name,
+    alternateName: [HOMESTAY_NAME, WORKSHOPS_NAME],
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
+    telephone: LOCATION.phone,
+    sameAs: socialUrls(),
+    location: CAMPUSES.map((campus) => ({
+      "@type": "Place",
+      name: `${LOCATION.shortName} — ${campus.name}`,
+      address: { "@type": "PostalAddress", streetAddress: campus.address.en, addressCountry: LOCATION.country },
+      geo: { "@type": "GeoCoordinates", latitude: campus.coords.lat, longitude: campus.coords.lng },
+    })),
+  };
+}
+
+/** BreadcrumbList for a page: `trail` is [{ name, path }] from the home page down. */
+export function buildBreadcrumbJsonLd(trail: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path}`,
+    })),
+  };
+}
+
 /**
  * SelfStorage (a LocalBusiness subtype) structured data for the luggage
  * page. Built from LOCATION/SIZES so it can never disagree with what's on
@@ -113,7 +184,10 @@ export function buildSelfStorageJsonLd(locale: Locale) {
     "@type": "SelfStorage",
     name: LOCATION.name,
     url: `${SITE_URL}${path}`,
+    image: `${SITE_URL}/luggage-service.jpg`,
     telephone: LOCATION.phone,
+    sameAs: socialUrls(HOMESTAY_NAME),
+    ...openingHoursJsonLd(),
     priceRange: `₫${Math.min(...prices).toLocaleString("en-US")}–₫${Math.max(...prices).toLocaleString("en-US")}`,
     address: {
       "@type": "PostalAddress",
@@ -205,7 +279,12 @@ export function buildLodgingJsonLd(locale: Locale) {
     "@type": "LodgingBusiness",
     name: `${LOCATION.name} — Rooms`,
     url: `${SITE_URL}${path}`,
-    telephone: LOCATION.phone,
+    image: `${SITE_URL}/accommodation-service.jpg`,
+    telephone: [LOCATION.phone, ROOM_EXTRA_PHONE],
+    sameAs: socialUrls(HOMESTAY_NAME),
+    ...openingHoursJsonLd(),
+    checkinTime: ROOM.checkInTime,
+    checkoutTime: ROOM.checkOutTime,
     priceRange: `₫${ROOM.nightly.toLocaleString("en-US")}`,
     address: {
       "@type": "PostalAddress",
@@ -230,11 +309,13 @@ export function buildLodgingJsonLd(locale: Locale) {
   };
 }
 
-const classProvider = (address: string) => ({
+const classProvider = (address: string, coords: { lat: number; lng: number }) => ({
   "@type": "LocalBusiness",
-  name: LOCATION.name,
+  name: WORKSHOPS_NAME,
   telephone: LOCATION.phone,
+  sameAs: socialUrls(WORKSHOPS_NAME),
   address: { "@type": "PostalAddress", streetAddress: address, addressCountry: LOCATION.country },
+  geo: { "@type": "GeoCoordinates", latitude: coords.lat, longitude: coords.lng },
 });
 
 /**
@@ -302,7 +383,11 @@ export function buildClassTypeJsonLd(locale: Locale, slug: string) {
     name: type.title,
     description: text.description,
     url,
-    provider: classProvider(getMeetingAddress(type.content.meetingPoint, locale)),
+    ...(type.poster || type.image ? { image: `${SITE_URL}${type.poster ?? type.image}` } : {}),
+    provider: classProvider(
+      getMeetingAddress(type.content.meetingPoint, locale),
+      getCampus(type.content.meetingPoint.campus)?.coords ?? CAMPUSES[0].coords
+    ),
     areaServed: ["District 1", "Ho Chi Minh City"],
     offers: type.options.map((o) => ({
       "@type": "Offer",

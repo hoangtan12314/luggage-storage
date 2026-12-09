@@ -37,7 +37,7 @@ export default async function ConfirmBookingPage(props: PageProps<"/confirm/[tok
   }
 
   const { customer } = booking;
-  const kind = booking.kind === "class" ? "class" : booking.kind === "room" ? "room" : "luggage";
+  const kind = booking.kind;
 
   return (
     <main className="from-cream to-cream-2 flex-1 bg-gradient-to-b">

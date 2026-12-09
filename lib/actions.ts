@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getSizeConfig, getWorkshop, ROOM, SITE_URL } from "./config";
+import { getSizeConfig, getTourOption, getWorkshop, ROOM, SITE_URL } from "./config";
 import { signBookingToken } from "./confirm-token";
 import {
   countAvailable,
@@ -11,7 +11,7 @@ import {
 } from "./data/bookings";
 import { notificationProvider } from "./notifications";
 import { paymentProvider } from "./payments";
-import { quote, quoteClass, quoteRoom, InvalidRangeError } from "./pricing";
+import { quote, quoteClass, quoteRoom, quoteTour, InvalidRangeError } from "./pricing";
 import { generateRef } from "./reference";
 import {
   classNotesSchema,
@@ -19,11 +19,12 @@ import {
   classCustomerSchema,
   roomSelectionSchema,
   selectionSchema,
+  tourSelectionSchema,
 } from "./validation";
 import type { CreateBookingState } from "./booking-form-state";
 
 /**
- * Server Action backing every booking form (luggage, room and class).
+ * Server Action backing every booking form (luggage, room, class and tour).
  * Server Actions are reachable via direct POST, not only through the UI
  * that renders the form — so every input is re-validated, re-priced, and
  * re-checked here rather than trusted from the client, for all kinds.
@@ -37,6 +38,9 @@ export async function createBooking(
   // Classes validate their own selection, but share the customer shape.
   if (rawKind === "class") {
     return createClassBooking(formData);
+  }
+  if (rawKind === "tour") {
+    return createTourBooking(formData);
   }
 
   const kind = rawKind === "room" ? "room" : "luggage";
@@ -279,6 +283,72 @@ async function createClassBooking(formData: FormData): Promise<CreateBookingStat
     total: priced.total,
     currency: priced.currency,
     customer,
+    transactionId: charge.transactionId,
+  });
+
+  return finish(booking);
+}
+
+async function createTourBooking(formData: FormData): Promise<CreateBookingState> {
+  const selectionResult = tourSelectionSchema.safeParse({
+    tourId: formData.get("tourId"),
+    date: formData.get("date"),
+    time: formData.get("time"),
+    people: formData.get("people"),
+  });
+  const customerResult = classCustomerSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    whatsapp: formData.get("whatsapp"),
+  });
+  const notesResult = classNotesSchema.safeParse(formData.get("notes"));
+
+  if (!selectionResult.success || !customerResult.success || !notesResult.success) {
+    return {
+      errors: {
+        ...(selectionResult.success
+          ? {}
+          : z.flattenError(selectionResult.error).fieldErrors),
+        ...(customerResult.success
+          ? {}
+          : z.flattenError(customerResult.error).fieldErrors),
+        ...(notesResult.success ? {} : { notes: [notesResult.error.issues[0].message] }),
+      } as Record<string, string[]>,
+      message: "Please fix the errors below and try again.",
+    };
+  }
+
+  const { tourId, date, time, people } = selectionResult.data;
+
+  // The schema already rejected unknown ids; this narrows the type.
+  const found = getTourOption(tourId);
+  if (!found) {
+    return { errors: { tourId: ["Choose a tour"] }, message: "" };
+  }
+
+  // Authoritative price from the config, never from the client.
+  const priced = quoteTour(found.option, date, time, people);
+
+  const ref = generateRef();
+  const charge = await paymentProvider.charge(priced.total, priced.currency, ref);
+
+  if (!charge.ok) {
+    return { errors: {}, message: charge.error };
+  }
+
+  const booking = await createBookingRecord({
+    ref,
+    kind: "tour",
+    tourId,
+    people,
+    classTime: time,
+    unitPrice: found.option.pricePerPerson,
+    notes: notesResult.data,
+    start: date,
+    end: date,
+    total: priced.total,
+    currency: priced.currency,
+    customer: customerResult.data,
     transactionId: charge.transactionId,
   });
 

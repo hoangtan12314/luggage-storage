@@ -14,6 +14,7 @@ import {
   LOCATION,
 } from "@/lib/config";
 import { getAlbum } from "@/lib/albums";
+import { getClassAvailability } from "@/lib/class-actions";
 import { cn } from "@/lib/utils";
 import type { ClassType } from "@/lib/config";
 import { formatDurationRange, formatHours } from "@/lib/class-format";
@@ -46,8 +47,8 @@ export async function ClassDetailPage({ type, locale }: { type: ClassType; local
   const facts = [
     {
       icon: Clock,
-      // One length for a single-option class, "1–3 hours" when a type's
-      // options differ (the 1-hour and 3-hour coffee classes).
+      // One length for a single-option class, "1–2 hours" when a type's
+      // options differ (the 1-hour and 2-hour coffee classes).
       label: formatDurationRange(
         type.options.map((o) => o.durationHours),
         { ...c.detail, range: c.detail.facts.duration },
@@ -149,13 +150,16 @@ export async function ClassDetailPage({ type, locale }: { type: ClassType; local
                 name: o.name,
                 pricePerPerson: o.pricePerPerson,
                 availableTimes: o.availableTimes,
-                durationLabel: formatHours(o.durationHours, c.detail, locale),
+                detail: formatHours(o.durationHours, c.detail, locale),
               }))}
               fromPrice={type.fromPrice}
               copy={c.availability}
               locale={locale}
-              base={base}
               phone={LOCATION.phone}
+              maxPeople={MAX_PEOPLE_PER_BOOKING}
+              reserveHref={`${base}/classes/reserve`}
+              optionParam="workshop"
+              loadTimes={getClassAvailability}
             />
           </aside>
 

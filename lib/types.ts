@@ -2,7 +2,7 @@ export type LockerSize = "small" | "large";
 
 export type DurationUnit = "hour" | "day" | "week";
 
-export type BookingKind = "luggage" | "room" | "class";
+export type BookingKind = "luggage" | "room" | "class" | "tour";
 
 /** One line of a customer's selection: N lockers of a given size. */
 export type BookingItem = {
@@ -78,7 +78,20 @@ export type ClassQuote = {
   currency: "VND";
 };
 
-export type AnyQuote = Quote | RoomQuote | ClassQuote;
+/** Tour pricing: price per person × people, in US dollars. */
+export type TourQuote = {
+  kind: "tour";
+  tourId: string;
+  name: string;
+  date: string; // "YYYY-MM-DD"
+  time: string; // "HH:mm"
+  people: number;
+  pricePerPerson: number;
+  total: number;
+  currency: "USD";
+};
+
+export type AnyQuote = Quote | RoomQuote | ClassQuote | TourQuote;
 
 export type CustomerDetails = {
   name: string;
@@ -108,21 +121,24 @@ export type Booking = {
   items?: BookingItem[];
   /** Room only. */
   roomQuantity?: number;
-  /** Class only: which workshop, how many people, and the start time ("HH:mm"). */
+  /** Class only: which workshop. */
   workshopId?: string;
+  /** Tour only: which tour option (see TOURS). */
+  tourId?: string;
+  /** Class and tour: how many people, and the start time ("HH:mm"). */
   people?: number;
   classTime?: string;
   /**
-   * Class only: price per person at the time of booking, stored so the
+   * Class and tour: price per person at the time of booking, stored so the
    * confirmation page never re-quotes from a price that was edited later.
    */
   unitPrice?: number;
-  /** Class only: optional allergy / dietary notes from the guest. */
+  /** Class and tour: optional notes from the guest (allergies, pickup address). */
   notes?: string;
-  start: string; // ISO 8601 (luggage), "YYYY-MM-DD" (room checkIn, or the class date)
-  end: string; // ISO 8601 (luggage), "YYYY-MM-DD" (room checkOut, or the class date)
+  start: string; // ISO 8601 (luggage), "YYYY-MM-DD" (room checkIn, or the class/tour date)
+  end: string; // ISO 8601 (luggage), "YYYY-MM-DD" (room checkOut, or the class/tour date)
   total: number;
-  currency: "VND";
+  currency: "VND" | "USD";
   customer: CustomerDetails;
   transactionId: string;
   createdAt: string; // ISO 8601

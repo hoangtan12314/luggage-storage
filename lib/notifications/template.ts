@@ -2,12 +2,13 @@ import {
   getCampus,
   getMeetingAddress,
   getSizeConfig,
+  getTourOption,
   getWorkshop,
   LOCATION,
   ROOM,
 } from "../config";
-import { formatVnd } from "../money";
-import { describeDuration, quote, quoteClass, quoteRoom } from "../pricing";
+import { formatMoney, formatVnd } from "../money";
+import { describeDuration, quote, quoteClass, quoteRoom, quoteTour } from "../pricing";
 import type { Booking } from "../types";
 
 function formatDateTime(iso: string) {
@@ -38,7 +39,7 @@ type LineItem = { label: string; breakdown: string; subtotal: string };
 
 /**
  * Builds the owner-notification email for a new booking *request* (luggage,
- * room or class), with a "Confirm" link that emails the guest once the owner
+ * room, class or tour), with a "Confirm" link that emails the guest once the owner
  * has agreed it with them (usually on WhatsApp). Reuses quote()/quoteRoom()/quoteClass() for the breakdown
  * rather than re-deriving it by hand, so this can never disagree with what
  * the customer saw on checkout/confirmation.
@@ -57,16 +58,20 @@ function whatsappLink(phone: string): string | null {
 export function buildBookingEmail(booking: Booking, confirmUrl?: string | null) {
   const isRoom = booking.kind === "room";
   const isClass = booking.kind === "class";
-  const kindLabel = isClass ? "class" : isRoom ? "room" : "luggage";
+  const isTour = booking.kind === "tour";
+  // Classes and tours are both "a date and a start time".
+  const isTimed = isClass || isTour;
+  const kindLabel = booking.kind;
+  const money = (amount: number) => formatMoney(amount, booking.currency);
 
   const classTime = booking.classTime ?? "";
-  const stayLine = isClass
+  const stayLine = isTimed
     ? `Date: ${formatDate(booking.start)}\nTime: ${classTime}`
     : isRoom
       ? `Check-in: ${formatDate(booking.start)}\nCheck-out: ${formatDate(booking.end)}`
       : `Drop off: ${formatDateTime(booking.start)}\nPick up: ${formatDateTime(booking.end)}`;
 
-  const stayRows = isClass
+  const stayRows = isTimed
     ? [
         ["Date", formatDate(booking.start)],
         ["Time", classTime],
@@ -93,12 +98,34 @@ export function buildBookingEmail(booking: Booking, confirmUrl?: string | null) 
   // (Campus 1), everything else at the homestay.
   const meetingPoint = isClass ? getWorkshop(booking.workshopId ?? "")?.meetingPoint : undefined;
   const campusName = getCampus(meetingPoint?.campus)?.name;
-  const placeLine = meetingPoint
-    ? `${campusName ? `${campusName}: ` : ""}${getMeetingAddress(meetingPoint, "en")}`
-    : `${LOCATION.name}, ${LOCATION.address}`;
+  const placeLine = isTour
+    ? "Pickup point: agree it with the guest on WhatsApp"
+    : meetingPoint
+      ? `${campusName ? `${campusName}: ` : ""}${getMeetingAddress(meetingPoint, "en")}`
+      : `${LOCATION.name}, ${LOCATION.address}`;
+  const notesLabel = isTour ? "Notes (pickup / requests)" : "Notes (allergies / dietary)";
 
   let itemLines: LineItem[];
-  if (isClass) {
+  if (isTour) {
+    const found = getTourOption(booking.tourId ?? "");
+    const priced = quoteTour(
+      {
+        id: booking.tourId ?? "",
+        name: found ? `${found.tour.title} (${found.option.name})` : "Tour",
+        pricePerPerson: booking.unitPrice ?? found?.option.pricePerPerson ?? 0,
+      },
+      booking.start,
+      classTime,
+      booking.people ?? 1
+    );
+    itemLines = [
+      {
+        label: `${priced.name} × ${priced.people}`,
+        breakdown: `${priced.people} ${priced.people > 1 ? "people" : "person"}: ${money(priced.pricePerPerson)} each`,
+        subtotal: money(priced.total),
+      },
+    ];
+  } else if (isClass) {
     const workshop = getWorkshop(booking.workshopId ?? "");
     const priced = quoteClass(
       {
@@ -143,7 +170,7 @@ export function buildBookingEmail(booking: Booking, confirmUrl?: string | null) 
     });
   }
 
-  const subject = `New ${kindLabel} request ${booking.ref} — ${formatVnd(booking.total)}`;
+  const subject = `New ${kindLabel} request ${booking.ref} — ${money(booking.total)}`;
 
   // The guest's WhatsApp number (older requests may only have a phone).
   const whatsappTarget = booking.customer.whatsapp || booking.customer.phone || "";
@@ -160,13 +187,13 @@ export function buildBookingEmail(booking: Booking, confirmUrl?: string | null) 
     `Customer: ${booking.customer.name}`,
     `Email: ${booking.customer.email}`,
     ...contactRows.map(([label, value]) => `${label}: ${value}`),
-    ...(notes ? [`Notes (allergies / dietary): ${notes}`] : []),
+    ...(notes ? [`${notesLabel}: ${notes}`] : []),
     "",
     stayLine,
     "",
     ...itemLines.map((i) => `${i.label} — ${i.subtotal} (${i.breakdown})`),
     "",
-    `Total: ${formatVnd(booking.total)}`,
+    `Total: ${money(booking.total)}`,
     "",
     placeLine,
   ].join("\n");
@@ -229,7 +256,7 @@ export function buildBookingEmail(booking: Booking, confirmUrl?: string | null) 
       <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 12px 0;" />
 
       <table style="width: 100%; border-collapse: collapse; font-size: 16px; font-weight: 600;">
-        <tr><td>Total</td><td style="text-align: right; color: #f9a61c;">${formatVnd(booking.total)}</td></tr>
+        <tr><td>Total</td><td style="text-align: right; color: #f9a61c;">${money(booking.total)}</td></tr>
       </table>
 
       <p style="color: #999; font-size: 12px; margin-top: 24px;">${esc(placeLine)}</p>
@@ -247,13 +274,17 @@ export function buildBookingEmail(booking: Booking, confirmUrl?: string | null) 
 export function buildCustomerConfirmationEmail(booking: Booking) {
   const isClass = booking.kind === "class";
   const isRoom = booking.kind === "room";
-  const what = isClass
+  const isTour = booking.kind === "tour";
+  const total = formatMoney(booking.total, booking.currency);
+  const what = isTour
+    ? (getTourOption(booking.tourId ?? "")?.tour.title ?? "tour")
+    : isClass
     ? (getWorkshop(booking.workshopId ?? "")?.name ?? "cooking class")
     : isRoom
       ? "room booking"
       : "luggage storage";
 
-  const when = isClass
+  const when = isClass || isTour
     ? `${formatDate(booking.start)} at ${booking.classTime ?? ""}`
     : isRoom
       ? `${formatDate(booking.start)} → ${formatDate(booking.end)}`
@@ -261,13 +292,15 @@ export function buildCustomerConfirmationEmail(booking: Booking) {
 
   const meetingPoint = isClass ? getWorkshop(booking.workshopId ?? "")?.meetingPoint : undefined;
   const campusName = getCampus(meetingPoint?.campus)?.name;
-  const place = meetingPoint
+  const place = isTour
+    ? "Pickup point as agreed with you on WhatsApp"
+    : meetingPoint
     ? `${campusName ? `${campusName}: ` : ""}${getMeetingAddress(meetingPoint, "en")}`
     : `${LOCATION.name}, ${LOCATION.address}`;
 
-  const who = isClass && booking.people ? ` for ${booking.people} ${booking.people > 1 ? "guests" : "guest"}` : "";
+  const who = (isClass || isTour) && booking.people ? ` for ${booking.people} ${booking.people > 1 ? "guests" : "guest"}` : "";
   const name = booking.customer.name.split(" ")[0] || booking.customer.name;
-  const subject = `Confirmed: your ${what} at Ngõ Saigon (${booking.ref})`;
+  const subject = `Confirmed: your ${what} ${isTour ? "with" : "at"} Ngõ Saigon (${booking.ref})`;
 
   const text = [
     `Hi ${name},`,
@@ -276,7 +309,7 @@ export function buildCustomerConfirmationEmail(booking: Booking) {
     "",
     `When: ${when}`,
     `Where: ${place}`,
-    `Total: ${formatVnd(booking.total)} — pay on arrival`,
+    `Total: ${total} — pay on arrival`,
     `Reference: ${booking.ref}`,
     "",
     `Need to change something? Message or call us on ${LOCATION.phone}, or just reply to this email.`,
@@ -291,7 +324,7 @@ export function buildCustomerConfirmationEmail(booking: Booking) {
       <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
         <tr><td style="color: #666; padding: 4px 0;">When</td><td style="text-align: right;">${esc(when)}</td></tr>
         <tr><td style="color: #666; padding: 4px 0; vertical-align: top;">Where</td><td style="text-align: right;">${esc(place)}</td></tr>
-        <tr><td style="color: #666; padding: 4px 0;">Total</td><td style="text-align: right;">${formatVnd(booking.total)} — pay on arrival</td></tr>
+        <tr><td style="color: #666; padding: 4px 0;">Total</td><td style="text-align: right;">${total} — pay on arrival</td></tr>
         <tr><td style="color: #666; padding: 4px 0;">Reference</td><td style="text-align: right; font-family: monospace;">${booking.ref}</td></tr>
       </table>
       <p style="font-size: 13px; color: #666; margin-top: 20px;">Need to change something? Message or call us on ${esc(LOCATION.phone)}, or just reply to this email.</p>

@@ -1,5 +1,5 @@
-import { getWorkshop } from "./config";
-import { quote, quoteClass, quoteRoom } from "./pricing";
+import { getTourOption, getWorkshop } from "./config";
+import { quote, quoteClass, quoteRoom, quoteTour } from "./pricing";
 import type { AnyQuote, Booking } from "./types";
 
 /**
@@ -14,6 +14,19 @@ export function quoteForBooking(booking: Booking): AnyQuote {
       {
         id: booking.workshopId ?? "",
         name: getWorkshop(booking.workshopId ?? "")?.name ?? "Cooking class",
+        pricePerPerson: booking.unitPrice ?? 0,
+      },
+      booking.start,
+      booking.classTime ?? "",
+      booking.people ?? 1
+    );
+  }
+  if (booking.kind === "tour") {
+    const found = getTourOption(booking.tourId ?? "");
+    return quoteTour(
+      {
+        id: booking.tourId ?? "",
+        name: found ? `${found.tour.title} · ${found.option.name}` : "Tour",
         pricePerPerson: booking.unitPrice ?? 0,
       },
       booking.start,

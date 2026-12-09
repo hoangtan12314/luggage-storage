@@ -3,9 +3,9 @@
 # Ngõ Saigon Homestay
 
 A bilingual (EN/VI) booking site for a real homestay business in District 1, Ho
-Chi Minh City, offering three services: **luggage storage** (lockers, by the
-hour/day/week), **room booking** (nightly) and **cooking classes** (per person,
-per start time). Guests check out without an
+Chi Minh City, offering four services: **luggage storage** (lockers, by the
+hour/day/week), **room booking** (nightly), **cooking classes** and **day tours**
+(both per person, per start time). Guests check out without an
 account and get a reference code; the owner is emailed on every booking.
 Payment is collected on arrival, not online — checkout is a reservation, not a
 charge (see Payments below).
@@ -121,7 +121,25 @@ reads "Reserve — pay {amount} on arrival", and the confirmation page says "Pay
 on arrival." If you touch checkout, preserve that framing; don't let it drift
 back to sounding like an online charge happened.
 
-## Routing: three pages per language, two root layouts
+### Day tours (`/tours`)
+
+The same request flow as classes: `/tours` → `/tours/[tour]` (check availability, pick an
+option and departure) → `/tours/reserve?tour=&date=&time=&people=` → `createBooking`
+(`kind: "tour"`) → `/booking/[ref]`. Data is `TOURS` in `lib/config.ts`; Vietnamese text is
+`lib/i18n/tour-content.ts` (draft). `AvailabilityCard` and `ReserveForm` are **shared with
+classes** — change them with both in mind.
+
+- **Tour prices are US dollars** (as on the tour flyer). Everything else is VND. Render a
+  booking's money with `formatMoney(amount, currency)`, never `formatVnd` alone.
+- A tour with no `options` (Mekong Delta, for now) shows "coming soon", takes no bookings,
+  is `noindex` and is left out of the sitemap. Filling in its data turns all of that on.
+- Photos go in `public/albums/<cu-chi-tunnels|mekong-delta>/` (run `pnpm photos`); until
+  then the pages show placeholders. The first photo also becomes the card and hero image.
+- Each option has its own `maxGroupSize` (25 and 12). No pickup address is known: the
+  pages, emails and confirmation say it is agreed on WhatsApp. To confirm with the owner:
+  the morning tour's 14:30 finish (the flyer says "2:30AM") and pay-on-arrival for tours.
+
+## Routing: two root layouts
 
 There is **no top-level `app/layout.tsx`**. Route groups give each language its
 own root layout and correct `<html lang>`:
@@ -242,11 +260,10 @@ Consequences when adding routes:
 - **Footer** (`site-footer.tsx`) uses the cream/cocoa/gold style like the header:
   logo + "Since 2021", campus cards, social pills, and the © line.
 - **Workshops** (`WORKSHOPS` in `lib/config.ts`): the owner's real data (names,
-  prices, times, **durations** — 1 h for the standard coffee/cocoa classes, 3 h
+  prices, times, **durations** — 1 h for the standard coffee/cocoa classes, 2 h
   for the "4 Types" ones, 1.5 h for the plain spring roll (499,000 ₫) and 2.5 h for fresh & fried (899,000 ₫) — highlights, description,
-  includes, meeting point). A class page shows one duration, or a range ("1–3
-  hours") when its options differ; each option card shows its own. Heads-up: the
-  3-hour classes' start times (every 2 h) overlap, which is fine as there is no seat limit. Still to confirm:
+  includes, meeting point). A class page shows one duration, or a range ("1–2
+  hours") when its options differ; each option card shows its own. Still to confirm:
   `CLASS_FACTS` (free cancellation 24 h) and the instructor languages were copied
   from the owner's GetYourGuide *spring-roll* listing and applied to every class;
   the Vietnamese class text in `lib/i18n/class-content.ts` is a draft translation

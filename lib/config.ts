@@ -398,7 +398,7 @@ export const WORKSHOPS: Workshop[] = [
     name: "4 Types Coffee & Bánh Mì",
     pricePerPerson: 449_000,
     availableTimes: ["09:00", "11:00", "13:00", "15:00"],
-    durationHours: 3,
+    durationHours: 2,
     image: "/cooking-class-service.jpg",
     icon: "coffee",
 
@@ -429,7 +429,7 @@ export const WORKSHOPS: Workshop[] = [
     name: "4 Types Cocoa & Bánh Mì",
     pricePerPerson: 449_000,
     availableTimes: ["09:00", "11:00", "13:00", "15:00"],
-    durationHours: 3,
+    durationHours: 2,
     icon: "cocoa",
 
     highlights: COCOA_HIGHLIGHTS,
@@ -525,4 +525,112 @@ export function getClassType(slug: string): ClassType | undefined {
 export function getClassTypeOf(workshopId: string): ClassType | undefined {
   const workshop = getWorkshop(workshopId);
   return workshop ? getClassType(workshop.icon) : undefined;
+}
+
+export type TourSlug = "cu-chi-tunnels" | "mekong-delta";
+
+export type TourOption = {
+  id: string;
+  name: string;
+  /** US dollars: the tour flyer prices in USD, unlike everything else on the site. */
+  pricePerPerson: number;
+  maxGroupSize: number;
+};
+
+export type Tour = {
+  slug: TourSlug;
+  title: string;
+  /**
+   * No options means the details are not known yet: the page says "coming soon",
+   * takes no bookings, and stays out of the sitemap and search results.
+   */
+  options: TourOption[];
+  /** "Half day", "Full day" … */
+  duration?: LocalizedText;
+  /** Start and approximate return, "HH:mm" in LOCATION.timezone. */
+  departures: { time: string; finish: string }[];
+  /** English copy; Vietnamese lives in lib/i18n/tour-content.ts. */
+  highlights: string[];
+  description: string;
+  facts: { title: string; text: string }[];
+  includes: string[];
+  extras: string[];
+};
+
+/**
+ * The day tours. Cu Chi comes from the tour flyer. TODO: the flyer prints the
+ * morning tour as finishing at "2:30AM" — read here as 14:30, owner to confirm.
+ * TODO: Mekong Delta has no details yet; fill in options, departures and text
+ * and it becomes bookable by itself.
+ */
+export const TOURS: Tour[] = [
+  {
+    slug: "cu-chi-tunnels",
+    title: "Cu Chi Tunnels Half-Day Tour",
+    options: [
+      { id: "cu-chi-group", name: "Group tour", pricePerPerson: 20, maxGroupSize: 25 },
+      { id: "cu-chi-small-group", name: "Small group tour", pricePerPerson: 29, maxGroupSize: 12 },
+    ],
+    duration: { en: "Half day", vi: "Nửa ngày" },
+    departures: [
+      { time: "08:00", finish: "14:30" },
+      { time: "12:30", finish: "19:30" },
+    ],
+    highlights: [
+      "Drive past rice fields, rivers, ducks and water buffalo on the way out of the city",
+      "Walk through sections of the underground tunnels",
+      "Discover hidden corners of the tunnel system",
+      "Picture what daily life was like for the resistance soldiers",
+      "Optional: try firing an AK-47, one of the rifles used during the war",
+    ],
+    description:
+      "A half-day trip from Ho Chi Minh City to the Cu Chi Tunnels, with a morning or an afternoon departure. Take in the countryside on the way, then explore part of the underground network with your guide.",
+    facts: [
+      {
+        title: "Legendary scale",
+        text: "More than 220 km of underground passages, with trapdoors, living areas, kitchens, storage rooms and weapon workshops.",
+      },
+      {
+        title: "Survival engineering",
+        text: "Learn about the booby traps, the cleverly hidden ventilation shafts and how people lived underground.",
+      },
+    ],
+    includes: [
+      "Air-conditioned bus or minivan",
+      "English-speaking tour guide",
+      "Entrance fees",
+      "Tapioca",
+      "Mineral water",
+    ],
+    extras: ["Cu Chi Tunnels by speedboat is also available — ask us about it in your request."],
+  },
+  {
+    slug: "mekong-delta",
+    title: "Mekong Delta Tour",
+    options: [],
+    departures: [],
+    highlights: [],
+    description:
+      "A trip from Ho Chi Minh City out to the Mekong Delta. We are still preparing the itinerary, departure times and price — call or message us if you would like to go.",
+    facts: [],
+    includes: [],
+    extras: [],
+  },
+];
+
+export function getTour(slug: string): Tour | undefined {
+  return TOURS.find((t) => t.slug === slug);
+}
+
+/** The tour and option behind an option id ("cu-chi-small-group"). */
+export function getTourOption(id: string): { tour: Tour; option: TourOption } | undefined {
+  for (const tour of TOURS) {
+    const option = tour.options.find((o) => o.id === id);
+    if (option) return { tour, option };
+  }
+  return undefined;
+}
+
+export function isTourBookable(tour: Tour): boolean {
+  return tour.options.length > 0 && tour.departures.length > 0;
 }

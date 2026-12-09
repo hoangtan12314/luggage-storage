@@ -5,6 +5,8 @@ import {
   getCampus,
   getClassType,
   getMeetingAddress,
+  getTour,
+  isTourBookable,
   LOCATION,
   OPENING_HOURS,
   ROOM,
@@ -12,9 +14,11 @@ import {
   SITE_URL,
   SOCIAL_GROUPS,
   SIZES,
+  TOURS,
   VIETNAMESE_ENABLED,
 } from "./config";
-import { classesCopy, copy, landingCopy, roomsCopy } from "./i18n";
+import { classesCopy, copy, landingCopy, roomsCopy, toursCopy } from "./i18n";
+import { localizeTour } from "./i18n/tour-content";
 import { mapsLinkUrl } from "./maps";
 import { localizeWorkshop } from "./i18n/class-content";
 import type { Locale } from "./i18n";
@@ -394,6 +398,69 @@ export function buildClassTypeJsonLd(locale: Locale, slug: string) {
       name: o.name,
       price: o.pricePerPerson,
       priceCurrency: "VND",
+      url,
+    })),
+  };
+}
+
+/** Metadata for the "/tours" page. */
+export function buildToursMetadata(locale: Locale): Metadata {
+  return buildPageMetadata(locale, "/tours", "/vi/tours", toursCopy[locale].meta);
+}
+
+/** Metadata for one tour. A tour still "coming soon" is kept out of search. */
+export function buildTourMetadata(locale: Locale, slug: string): Metadata {
+  const tour = getTour(slug);
+  if (!tour) return {};
+  const text = localizeTour(tour, locale);
+  const first = text.description.split(/(?<=[.!?])\s/)[0];
+  const suffix = locale === "en" ? "from Ho Chi Minh City" : "từ TP.HCM";
+  return {
+    ...buildPageMetadata(locale, `/tours/${slug}`, `/vi/tours/${slug}`, {
+      title: `${text.title} ${suffix} | Ngõ Saigon`,
+      description: first.length > 160 ? `${first.slice(0, 157)}…` : first,
+    }),
+    ...(isTourBookable(tour) ? {} : { robots: { index: false, follow: true } }),
+  };
+}
+
+/** The tour list as structured data (bookable tours only). */
+export function buildToursJsonLd(locale: Locale) {
+  const base = locale === "en" ? "" : "/vi";
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${LOCATION.name} — Day tours`,
+    url: `${SITE_URL}${base}/tours`,
+    itemListElement: TOURS.filter(isTourBookable).map((tour, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: localizeTour(tour, locale).title,
+      url: `${SITE_URL}${base}/tours/${tour.slug}`,
+    })),
+  };
+}
+
+/** One bookable tour: a TouristTrip with a US-dollar Offer per option. */
+export function buildTourJsonLd(locale: Locale, slug: string) {
+  const tour = getTour(slug);
+  if (!tour || !isTourBookable(tour)) return null;
+  const base = locale === "en" ? "" : "/vi";
+  const url = `${SITE_URL}${base}/tours/${tour.slug}`;
+  const text = localizeTour(tour, locale);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: text.title,
+    description: text.description,
+    url,
+    provider: { "@type": "LocalBusiness", name: LOCATION.name, telephone: LOCATION.phone, address: LOCATION.address },
+    offers: tour.options.map((o) => ({
+      "@type": "Offer",
+      name: text.optionNames[o.id],
+      price: o.pricePerPerson,
+      priceCurrency: "USD",
       url,
     })),
   };

@@ -2,15 +2,13 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Clock, Minus, Plus, SearchX, TriangleAlert } from "lucide-react";
+import { Clock, Minus, Plus, SearchX, TriangleAlert, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getClassAvailability } from "@/lib/class-actions";
 import { classDateBounds } from "@/lib/class-dates";
-import { MAX_PEOPLE_PER_BOOKING } from "@/lib/config";
 import type { ClassesCopy, Locale } from "@/lib/i18n";
-import { formatVnd } from "@/lib/money";
+import { formatMoney, type Currency } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const subscribeNever = () => () => {};
@@ -20,8 +18,15 @@ export type AvailabilityOption = {
   name: string;
   pricePerPerson: number;
   availableTimes: string[];
-  /** How long the class lasts, already formatted ("1 hour"). */
-  durationLabel: string;
+  /** One short fact, already formatted ("1 hour", "Up to 12 guests"). */
+  detail: string;
+  detailIcon?: "clock" | "users";
+  /** Largest group this option takes; omit when only the card's own limit applies. */
+  maxPeople?: number;
+  /** Shown instead of the times when the group is too big for this option. */
+  overLimitNote?: string;
+  /** A short line under a start time, e.g. { "08:00": "back 14:30" }. */
+  timeNotes?: Record<string, string>;
 };
 
 type Props = {
@@ -30,9 +35,16 @@ type Props = {
   fromPrice: number;
   copy: ClassesCopy["availability"];
   locale: Locale;
-  /** "" for English, "/vi" for Vietnamese. */
-  base: string;
   phone: string;
+  currency?: Currency;
+  /** Most guests the stepper allows. */
+  maxPeople: number;
+  /** Reservation page, e.g. "/classes/reserve" (with the /vi prefix if any). */
+  reserveHref: string;
+  /** Query parameter naming the chosen option: "workshop" or "tour". */
+  optionParam: string;
+  /** Server action listing the start times for a date. */
+  loadTimes: (slug: string, date: string) => Promise<string[]>;
 };
 
 type Check =
@@ -47,7 +59,7 @@ const fill = (template: string, values: Record<string, string | number>) =>
   );
 
 /**
- * The booking card on a class page, modelled on a tour-booking widget:
+ * The booking card on a class or tour page, modelled on a tour-booking widget:
  * guests + date → "Check availability" → the type's options with start
  * times → pick one and continue to the reservation form.
  *
@@ -62,10 +74,15 @@ export function AvailabilityCard({
   fromPrice,
   copy,
   locale,
-  base,
   phone,
+  currency = "VND",
+  maxPeople,
+  reserveHref,
+  optionParam,
+  loadTimes,
 }: Props) {
   const router = useRouter();
+  const money = (amount: number) => formatMoney(amount, currency);
 
   // "Tomorrow" depends on the visitor's clock (in the shop's timezone), so it
   // can't be baked into the statically generated page. Read on the client
@@ -116,7 +133,7 @@ export function AvailabilityCard({
     if (!date) return;
     const forKey = key;
     setCheck({ key: forKey, state: "loading" });
-    getClassAvailability(typeSlug, date)
+    loadTimes(typeSlug, date)
       .then((times) => setCheck({ key: forKey, state: "ready", times }))
       .catch(() => setCheck({ key: forKey, state: "error" }));
   }
@@ -133,17 +150,19 @@ export function AvailabilityCard({
     people === 1 ? copy.guestsOne : fill(copy.guestsMany, { n: people });
 
   const times = current?.state === "ready" ? current.times : null;
-  const anyAvailable = !!times && options.some((o) => o.availableTimes.some((t) => times.includes(t)));
+  const fits = (o: AvailabilityOption) => people <= (o.maxPeople ?? maxPeople);
+  const anyAvailable =
+    !!times && options.some((o) => fits(o) && o.availableTimes.some((t) => times.includes(t)));
 
   function select() {
     if (!chosen) return;
     const params = new URLSearchParams({
-      workshop: chosen.optionId,
+      [optionParam]: chosen.optionId,
       date,
       time: chosen.time,
       people: String(people),
     });
-    router.push(`${base}/classes/reserve?${params.toString()}`);
+    router.push(`${reserveHref}?${params.toString()}`);
   }
 
   const loading = current?.state === "loading";
@@ -155,7 +174,7 @@ export function AvailabilityCard({
     >
       <p className="text-cocoa-muted text-sm">{copy.from}</p>
       <p className="text-brand-ink text-2xl font-bold tabular-nums">
-        {formatVnd(fromPrice)}
+        {money(fromPrice)}
         <span className="text-cocoa-muted ml-1.5 text-sm font-normal">{copy.perPerson}</span>
       </p>
 
@@ -186,8 +205,8 @@ export function AvailabilityCard({
               type="button"
               variant="outline"
               aria-label={copy.addGuest}
-              onClick={() => setPeople((p) => Math.min(MAX_PEOPLE_PER_BOOKING, p + 1))}
-              disabled={people >= MAX_PEOPLE_PER_BOOKING}
+              onClick={() => setPeople((p) => Math.min(maxPeople, p + 1))}
+              disabled={people >= maxPeople}
               className="size-11 cursor-pointer rounded-full"
             >
               <Plus className="size-4" />
@@ -280,9 +299,12 @@ export function AvailabilityCard({
             <div className="mt-3 space-y-3">
               {options.map((option) => {
                 const isChosen = chosen?.optionId === option.id;
+                const tooMany = !fits(option);
+                const DetailIcon = option.detailIcon === "users" ? Users : Clock;
                 return (
                   <fieldset
                     key={option.id}
+                    disabled={tooMany}
                     className={cn(
                       "rounded-2xl border bg-white/70 p-4 transition-colors duration-200",
                       isChosen ? "border-gold ring-2 ring-gold/50" : "border-cocoa/15"
@@ -295,18 +317,24 @@ export function AvailabilityCard({
                           {option.name}
                         </p>
                         <p className="text-cocoa-muted mt-1 flex items-center gap-1.5 text-xs">
-                          <Clock aria-hidden className="size-3.5" />
-                          {option.durationLabel}
+                          <DetailIcon aria-hidden className="size-3.5" />
+                          {option.detail}
                         </p>
                       </div>
                       <p className="text-brand-ink shrink-0 text-sm font-semibold tabular-nums">
-                        {formatVnd(option.pricePerPerson)}
+                        {money(option.pricePerPerson)}
                         <span className="text-cocoa-muted block text-right text-xs font-normal">
                           {copy.perPerson}
                         </span>
                       </p>
                     </div>
 
+                    {tooMany ? (
+                      <p className="text-cocoa-muted mt-3 border-t border-cocoa/10 pt-3 text-sm">
+                        {option.overLimitNote}
+                      </p>
+                    ) : (
+                      <>
                     <p className="text-cocoa-muted mt-3 text-xs font-medium tracking-wide uppercase">
                       {copy.startTime}
                     </p>
@@ -317,7 +345,7 @@ export function AvailabilityCard({
                           <label key={time} className="relative cursor-pointer">
                             <input
                               type="radio"
-                              name="class-slot"
+                              name="slot"
                               value={`${option.id}|${time}`}
                               checked={checked}
                               onChange={() => setChosen({ key, optionId: option.id, time })}
@@ -325,7 +353,10 @@ export function AvailabilityCard({
                             />
                             <span className="peer-focus-visible:ring-ring/60 peer-checked:border-gold peer-checked:bg-gold/25 flex min-h-11 min-w-20 flex-col items-center justify-center rounded-xl border border-cocoa/25 bg-white/80 px-2.5 py-1.5 text-cocoa transition-colors duration-200 peer-focus-visible:ring-3 hover:bg-white">
                               <span className="text-base font-semibold tabular-nums">{time}</span>
-                                                          </span>
+                              {option.timeNotes?.[time] && (
+                                <span className="text-cocoa-muted text-xs">{option.timeNotes[time]}</span>
+                              )}
+                            </span>
                           </label>
                         );
                       })}
@@ -335,7 +366,7 @@ export function AvailabilityCard({
                       <p className="text-sm whitespace-nowrap">
                         <span className="text-cocoa-muted">{copy.total} </span>
                         <span className="text-brand-ink text-base font-bold tabular-nums">
-                          {formatVnd(option.pricePerPerson * people)}
+                          {money(option.pricePerPerson * people)}
                         </span>
                       </p>
                       <Button
@@ -347,6 +378,8 @@ export function AvailabilityCard({
                         {isChosen ? copy.select : copy.chooseTimeFirst}
                       </Button>
                     </div>
+                      </>
+                    )}
                   </fieldset>
                 );
               })}

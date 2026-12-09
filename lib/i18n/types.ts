@@ -68,6 +68,7 @@ export type LandingCopy = {
   /** Primary nav labels, shared by the site header and the mobile menu. */
   nav: {
     cooking: string;
+    tours: string;
     rooms: string;
     luggage: string;
     bookNow: string;
@@ -103,6 +104,7 @@ export type LandingCopy = {
   };
   services: {
     cooking: ServiceCardCopy;
+    tours: ServiceCardCopy;
     rooms: ServiceCardCopy;
     luggage: ServiceCardCopy;
   };
@@ -250,4 +252,56 @@ export type RoomsCopy = {
     items: FaqItem[];
   };
   findUs: HomeCopy["findUs"];
+};
+
+/**
+ * Copy for the tour pages (/tours, /tours/[tour], /tours/reserve). Plain strings
+ * only, like ClassesCopy; the availability card and reservation form are shared
+ * with classes, so those two parts have the same shape.
+ */
+export type ToursCopy = {
+  meta: { title: string; description: string };
+  hero: { eyebrow: string; h1: string; intro: string; cta: string; photoPlaceholder: string };
+  list: {
+    heading: string;
+    blurb: string;
+    from: string;
+    perPerson: string;
+    optionsOne: string;
+    optionsMany: string;
+    viewDetails: string;
+    comingSoon: string;
+    pickupHeading: string;
+  };
+  detail: {
+    breadcrumb: string;
+    highlights: string;
+    description: string;
+    goodToKnow: string;
+    includes: string;
+    extras: string;
+    pickup: string;
+    pickupNote: string;
+    knowBeforeYouGo: string;
+    requestNote: string;
+    payNote: string;
+    changeNote: string;
+    albumPlaceholder: string;
+    album: { label: string; previous: string; next: string; open: string };
+    /** "Departs {times}" */
+    departs: string;
+    or: string;
+    /** "Up to {n} guests" */
+    upTo: string;
+    /** "This option takes up to {n} guests" */
+    overLimit: string;
+    /** "back {time}" */
+    back: string;
+    comingSoonTitle: string;
+    comingSoonBody: string;
+    /** "Call or message {phone}" */
+    contactCta: string;
+  };
+  availability: ClassesCopy["availability"];
+  reserve: ClassesCopy["reserve"];
 };

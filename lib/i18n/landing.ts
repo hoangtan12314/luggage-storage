@@ -5,10 +5,11 @@ const en: LandingCopy = {
     title:
       "Ngõ Saigon — Cooking Classes, Rooms & Luggage Storage in District 1",
     description:
-      "A homestay in the heart of District 1, Ho Chi Minh City: hands-on Vietnamese cooking classes, private rooms by the night, and secure luggage storage by the hour, day, or week.",
+      "A homestay in the heart of District 1, Ho Chi Minh City: Vietnamese cooking classes, day tours to Cu Chi and the Mekong Delta, private rooms and secure luggage storage.",
   },
   nav: {
     cooking: "Cooking Classes",
+    tours: "Tours",
     rooms: "Rooms",
     luggage: "Luggage Storage",
     bookNow: "Book now",
@@ -21,9 +22,9 @@ const en: LandingCopy = {
     h1Mobile: "Ngõ Saigon",
     tagline: "Stay · Store · Experience",
     description:
-      "Discover the local side of Saigon through hands-on Vietnamese workshops, cozy homestay experiences, and convenient luggage storage in the heart of the city.",
+      "Discover the local side of Saigon through Vietnamese workshops, day tours, cozy homestay stays, and convenient luggage storage in the heart of the city.",
     descriptionMobile:
-      "A homestay, secure luggage storage, and hands-on Vietnamese food experiences in District 1.",
+      "A homestay, day tours, luggage storage and Vietnamese food workshops in District 1.",
     learnMore: "Learn more",
     exploreCta: "Explore our services",
     imageAlt:
@@ -50,6 +51,12 @@ const en: LandingCopy = {
       imageAlt:
         "Bánh mì ingredients and a Vietnamese coffee set laid out for a cooking class",
     },
+    tours: {
+      title: "Day Tours",
+      blurb: "Cu Chi Tunnels and the Mekong Delta.",
+      cta: "See the tours",
+      imageAlt: "A day tour from Ho Chi Minh City",
+    },
     rooms: {
       title: "Accommodation",
       blurb: "A comfortable stay in the heart of Saigon.",
@@ -69,10 +76,11 @@ const vi: LandingCopy = {
   meta: {
     title: "Ngõ Saigon — Lớp Nấu Ăn, Phòng Nghỉ & Gửi Hành Lý Quận 1",
     description:
-      "Homestay ngay trung tâm Quận 1, TP.HCM: lớp nấu ăn Việt Nam thực hành, phòng riêng theo đêm, và dịch vụ gửi giữ hành lý an toàn theo giờ, ngày hoặc tuần.",
+      "Homestay ngay trung tâm Quận 1, TP.HCM: lớp nấu ăn Việt Nam, tour Củ Chi và miền Tây, phòng riêng và dịch vụ gửi giữ hành lý an toàn.",
   },
   nav: {
     cooking: "Lớp Nấu Ăn",
+    tours: "Tour",
     rooms: "Phòng Nghỉ",
     luggage: "Gửi Hành Lý",
     bookNow: "Đặt ngay",
@@ -85,9 +93,9 @@ const vi: LandingCopy = {
     h1Mobile: "Ngõ Saigon",
     tagline: "Ở · Gửi · Trải nghiệm",
     description:
-      "Khám phá Sài Gòn bản địa qua các lớp học ẩm thực Việt, homestay ấm cúng và dịch vụ gửi hành lý tiện lợi ngay giữa lòng thành phố.",
+      "Khám phá Sài Gòn bản địa qua các lớp học ẩm thực Việt, tour trong ngày, homestay ấm cúng và dịch vụ gửi hành lý tiện lợi ngay giữa lòng thành phố.",
     descriptionMobile:
-      "Homestay, gửi hành lý an toàn và các trải nghiệm ẩm thực Việt Nam ngay tại Quận 1.",
+      "Homestay, tour trong ngày, gửi hành lý và lớp ẩm thực Việt ngay tại Quận 1.",
     learnMore: "Tìm hiểu thêm",
     exploreCta: "Khám phá dịch vụ",
     imageAlt:
@@ -113,6 +121,12 @@ const vi: LandingCopy = {
       cta: "Xem lớp học",
       imageAlt:
         "Nguyên liệu bánh mì và bộ pha cà phê Việt được bày sẵn cho một lớp nấu ăn",
+    },
+    tours: {
+      title: "Tour Trong Ngày",
+      blurb: "Địa đạo Củ Chi và miền Tây sông nước.",
+      cta: "Xem các tour",
+      imageAlt: "Một chuyến tour trong ngày từ TP.HCM",
     },
     rooms: {
       title: "Lưu Trú",

@@ -22,7 +22,8 @@ export function localizedPath(pathname: string, target: Locale): string {
     enPath === "/" ||
     enPath.startsWith("/luggage") ||
     enPath.startsWith("/rooms") ||
-    enPath.startsWith("/classes");
+    enPath.startsWith("/classes") ||
+    enPath.startsWith("/tours");
 
   if (!translatable) {
     return target === "en" ? "/" : "/vi";

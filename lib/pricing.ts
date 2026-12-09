@@ -7,6 +7,7 @@ import type {
   QuotedItem,
   QuoteLine,
   RoomQuote,
+  TourQuote,
 } from "./types";
 
 const MS_PER_HOUR = 1000 * 60 * 60;
@@ -220,5 +221,28 @@ export function quoteClass(
     pricePerPerson: workshop.pricePerPerson,
     total: workshop.pricePerPerson * people,
     currency: "VND",
+  };
+}
+
+/** Tour pricing: pricePerPerson × people (USD). Pure, like the quotes above. */
+export function quoteTour(
+  option: { id: string; name: string; pricePerPerson: number },
+  date: string,
+  time: string,
+  people: number
+): TourQuote {
+  if (!Number.isInteger(people) || people < 1) {
+    throw new InvalidRangeError("people must be at least 1");
+  }
+  return {
+    kind: "tour",
+    tourId: option.id,
+    name: option.name,
+    date,
+    time,
+    people,
+    pricePerPerson: option.pricePerPerson,
+    total: option.pricePerPerson * people,
+    currency: "USD",
   };
 }

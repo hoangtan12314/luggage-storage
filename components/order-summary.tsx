@@ -1,5 +1,5 @@
 import { getSizeConfig, ROOM } from "@/lib/config";
-import { formatVnd } from "@/lib/money";
+import { formatMoney, formatVnd } from "@/lib/money";
 import { describeDuration } from "@/lib/pricing";
 import type { AnyQuote } from "@/lib/types";
 
@@ -19,15 +19,16 @@ function formatDate(isoDate: string) {
 /**
  * Itemized quote breakdown, shared by the checkout summary and the
  * confirmation page so the customer sees identical figures on both — for a
- * luggage stay, a room stay or a cooking class.
+ * luggage stay, a room stay, a cooking class or a tour.
  */
 export function OrderSummary({ quote }: { quote: AnyQuote }) {
-  if (quote.kind === "class") {
+  if (quote.kind === "class" || quote.kind === "tour") {
+    const money = (amount: number) => formatMoney(amount, quote.currency);
     return (
       <div>
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-cocoa-muted">Class</dt>
+            <dt className="text-cocoa-muted">{quote.kind === "tour" ? "Tour" : "Class"}</dt>
             <dd className="text-right">{quote.name}</dd>
           </div>
           <div className="flex justify-between gap-4">
@@ -46,9 +47,9 @@ export function OrderSummary({ quote }: { quote: AnyQuote }) {
               {quote.people} {quote.people > 1 ? "people" : "person"}
             </span>
             <span className="min-w-0 text-right">
-              {formatVnd(quote.total)}
+              {money(quote.total)}
               <span className="text-cocoa-muted block text-xs">
-                {formatVnd(quote.pricePerPerson)} per person
+                {money(quote.pricePerPerson)} per person
               </span>
             </span>
           </div>
@@ -56,7 +57,7 @@ export function OrderSummary({ quote }: { quote: AnyQuote }) {
 
         <div className="mt-4 flex justify-between border-t border-cocoa/15 pt-4 font-semibold">
           <span>Total</span>
-          <span className="text-brand-ink text-lg">{formatVnd(quote.total)}</span>
+          <span className="text-brand-ink text-lg">{money(quote.total)}</span>
         </div>
       </div>
     );

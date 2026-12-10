@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { ReserveForm } from "@/components/reserve-form";
+import { ClassReserveForm } from "@/components/class-reserve-form";
 import { getCampus, getMeetingAddress, getWorkshop } from "@/lib/config";
 import { formatHours } from "@/lib/class-format";
 import { classesCopy } from "@/lib/i18n";
@@ -74,11 +74,10 @@ export async function ClassReservePage({
       </h1>
       <p className="text-cocoa-muted mt-2 mb-8 text-lg">{c.reserve.blurb}</p>
 
-      <ReserveForm
-        kind="class"
+      <ClassReserveForm
         copy={c.reserve}
         openInMaps={c.detail.openInMaps}
-        selection={{ optionId: workshop.id, date, time, people }}
+        selection={{ workshopId: workshop.id, date, time, people }}
         summary={{
           className: workshop.name,
           dateLabel,
@@ -95,7 +94,7 @@ export async function ClassReservePage({
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="from-cream to-cream-2 flex-1 bg-gradient-to-b">
       <div className="mx-auto max-w-[1200px] px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-10 lg:pb-20">
@@ -105,7 +104,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Notice({
+function Notice({
   title,
   body,
   cta,

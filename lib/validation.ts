@@ -1,12 +1,6 @@
 import { z } from "zod";
 import { classDateBounds } from "./class-dates";
-import {
-  MAX_PEOPLE_PER_BOOKING,
-  getSizeConfig,
-  getTourOption,
-  getWorkshop,
-  ROOM,
-} from "./config";
+import { MAX_PEOPLE_PER_BOOKING, getSizeConfig, getWorkshop, ROOM } from "./config";
 import type { BookingItem } from "./types";
 
 export const lockerSizeSchema = z.enum(["small", "large"]);
@@ -146,49 +140,6 @@ export const classSelectionSchema = z
   });
 
 export type ClassSelectionInput = z.infer<typeof classSelectionSchema>;
-
-/**
- * Tour selection, untrusted like the others: the time must be a departure of
- * that tour, the group must fit the option, and the date must be bookable.
- */
-export const tourSelectionSchema = z
-  .object({
-    tourId: z.string().min(1, "Choose a tour"),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date"),
-    time: z.string().regex(/^\d{2}:\d{2}$/, "Choose a departure time"),
-    people: z.coerce.number().int().min(1, "Choose at least 1 person"),
-  })
-  .superRefine((val, ctx) => {
-    const found = getTourOption(val.tourId);
-    if (!found) {
-      ctx.addIssue({ code: "custom", message: "Choose a tour", path: ["tourId"] });
-      return;
-    }
-    if (!found.tour.departures.some((d) => d.time === val.time)) {
-      ctx.addIssue({ code: "custom", message: "Choose one of the departure times", path: ["time"] });
-    }
-    if (val.people > found.option.maxGroupSize) {
-      ctx.addIssue({
-        code: "custom",
-        message: `This option takes at most ${found.option.maxGroupSize} people`,
-        path: ["people"],
-      });
-    }
-    const { min, max } = classDateBounds();
-    if (val.date < min) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Tours can be booked from tomorrow — call us for same-day",
-        path: ["date"],
-      });
-    } else if (val.date > max) {
-      ctx.addIssue({
-        code: "custom",
-        message: "That date is too far ahead — choose a nearer date",
-        path: ["date"],
-      });
-    }
-  });
 
 // Digits plus the punctuation people actually type in phone numbers.
 const phoneField = z

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin } from "lucide-react";
 import { MeetingPoint } from "@/components/meeting-point";
 import { PhoneField } from "@/components/phone-field";
 import { RequestNotice } from "@/components/request-notice";
@@ -12,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { createBooking } from "@/lib/actions";
 import { initialCreateBookingState } from "@/lib/booking-form-state";
 import type { ClassesCopy } from "@/lib/i18n";
-import { formatMoney, type Currency } from "@/lib/money";
+import { formatVnd } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
@@ -21,16 +20,13 @@ const fieldClass =
 type FieldKey = "name" | "email" | "contact" | "notes";
 
 export type ReserveSelection = {
-  /** A workshop id or a tour option id, by `kind`. */
-  optionId: string;
+  workshopId: string;
   date: string;
   time: string;
   people: number;
 };
 
 type Props = {
-  kind: "class" | "tour";
-  currency?: Currency;
   copy: ClassesCopy["reserve"];
   openInMaps: string;
   selection: ReserveSelection;
@@ -41,9 +37,7 @@ type Props = {
     durationLabel: string;
     pricePerPerson: number;
     total: number;
-    /** A fixed meeting address (classes); omit and give `pickupNote` for tours. */
-    meetingAddress?: string;
-    pickupNote?: string;
+    meetingAddress: string;
     meetingLabel?: string;
     meetingDetails?: string;
     changeHref: string;
@@ -51,7 +45,7 @@ type Props = {
 };
 
 /**
- * The contact form for a class or tour reservation. The option, date, time and number
+ * The contact form for a class reservation. The class, date, time and number
  * of guests arrive from the availability step as a read-only selection;
  * createBooking re-validates all of it, re-prices and re-checks seats, so
  * nothing in the URL is trusted.
@@ -60,16 +54,7 @@ type Props = {
  * React resets a form after its action runs, which would wipe everything the
  * guest typed whenever the server rejects the submission.
  */
-export function ReserveForm({
-  kind,
-  currency = "VND",
-  copy,
-  openInMaps,
-  selection,
-  summary,
-}: Props) {
-  const money = (amount: number) => formatMoney(amount, currency);
-  const idField = kind === "tour" ? "tourId" : "workshopId";
+export function ClassReserveForm({ copy, openInMaps, selection, summary }: Props) {
   const [state, formAction, pending] = useActionState(
     createBooking,
     initialCreateBookingState
@@ -107,7 +92,7 @@ export function ReserveForm({
   // Problems with the selection itself (a tampered URL, seats taken meanwhile)
   // have no field here, so show the server's message.
   const selectionError =
-    [idField, "date", "time", "people"].map(serverError).find(Boolean) ?? state.message;
+    ["workshopId", "date", "time", "people"].map(serverError).find(Boolean) ?? state.message;
 
   const hasSummary = fieldErrors.length > 0 || !!selectionError;
   const touch = (key: FieldKey) => setTouched((t) => ({ ...t, [key]: true }));
@@ -118,8 +103,8 @@ export function ReserveForm({
     if (Object.keys(clientErrors).length > 0) return;
 
     const data = new FormData();
-    data.set("kind", kind);
-    data.set(idField, selection.optionId);
+    data.set("kind", "class");
+    data.set("workshopId", selection.workshopId);
     data.set("date", selection.date);
     data.set("time", selection.time);
     data.set("people", String(selection.people));
@@ -289,14 +274,14 @@ export function ReserveForm({
             <SummaryRow label={copy.summary.duration} value={summary.durationLabel} />
             <SummaryRow
               label={copy.summary.guests}
-              value={`${selection.people} × ${money(summary.pricePerPerson)}`}
+              value={`${selection.people} × ${formatVnd(summary.pricePerPerson)}`}
               hint={copy.summary.perPerson}
             />
           </dl>
           <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-cocoa/15 pt-4">
             <span className="font-semibold text-cocoa">{copy.summary.total}</span>
             <span className="text-brand-ink text-2xl font-bold tabular-nums">
-              {money(summary.total)}
+              {formatVnd(summary.total)}
             </span>
           </div>
           <p className="text-cocoa-muted mt-2 text-xs">{copy.summary.payOnArrival}</p>
@@ -306,19 +291,12 @@ export function ReserveForm({
           <p className="text-cocoa-muted mb-2 text-xs font-medium tracking-wide uppercase">
             {copy.summary.meetingPoint}
           </p>
-          {summary.meetingAddress ? (
-            <MeetingPoint
-              address={summary.meetingAddress}
-              label={summary.meetingLabel}
-              details={summary.meetingDetails}
-              openInMaps={openInMaps}
-            />
-          ) : (
-            <p className="flex items-start gap-3 rounded-2xl border border-white/70 bg-white/60 p-5 text-sm text-cocoa">
-              <MapPin aria-hidden className="text-brand-ink mt-0.5 size-5 shrink-0" />
-              {summary.pickupNote}
-            </p>
-          )}
+          <MeetingPoint
+            address={summary.meetingAddress}
+            label={summary.meetingLabel}
+            details={summary.meetingDetails}
+            openInMaps={openInMaps}
+          />
         </div>
 
         <Button
@@ -326,7 +304,7 @@ export function ReserveForm({
           disabled={pending}
           className="bg-gold hover:bg-gold h-12 w-full cursor-pointer rounded-full text-base font-medium text-cocoa shadow-sm transition-[filter] duration-200 hover:brightness-95"
         >
-          {pending ? copy.submitting : copy.submit.replace("{total}", money(summary.total))}
+          {pending ? copy.submitting : copy.submit.replace("{total}", formatVnd(summary.total))}
         </Button>
       </aside>
     </form>

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Site header. Below lg: logo tile + hamburger. From lg up: serif wordmark,
- * the four service links, phone, language menu and a "Book now" button that
+ * the three service links, phone, language menu and a "Book now" button that
  * jumps to the landing page's service cards (there is no single booking
  * flow — luggage, rooms and classes each have their own).
  *
@@ -32,8 +32,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     pathname === "/vi" ||
     pathname === "/classes" ||
     pathname === "/vi/classes" ||
-    pathname === "/tours" ||
-    pathname === "/vi/tours" ||
     pathname === "/luggage" ||
     pathname === "/vi/luggage" ||
     pathname === "/rooms" ||
@@ -41,7 +39,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
   const links = [
     { href: `${base}/classes`, label: nav.cooking },
-    { href: `${base}/tours`, label: nav.tours },
     { href: `${base}/rooms`, label: nav.rooms },
     { href: `${base}/luggage`, label: nav.luggage },
   ];

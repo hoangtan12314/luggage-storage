@@ -15,7 +15,7 @@ export function formatHours(
 /**
  * One duration when every option is the same length ("2.5 hours"), otherwise
  * the range ("1–2 hours") — a type's options can differ (a 1-hour and a
- * 2-hour coffee class).
+ * 3-hour coffee class).
  */
 export function formatDurationRange(
   hours: number[],

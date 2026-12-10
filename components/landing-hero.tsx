@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BedDouble, ChefHat, Luggage, Map } from "lucide-react";
+import { ArrowRight, BedDouble, ChefHat, Luggage } from "lucide-react";
 import { HeroPhoto } from "@/components/hero-photo";
 import type { LandingCopy } from "@/lib/i18n";
 
@@ -20,7 +20,6 @@ export function LandingHero({
   const { hero, nav } = copy;
   const pills = [
     { href: `${base}/classes`, icon: ChefHat, label: nav.cooking },
-    { href: `${base}/tours`, icon: Map, label: nav.tours },
     { href: `${base}/rooms`, icon: BedDouble, label: nav.rooms },
     { href: `${base}/luggage`, icon: Luggage, label: nav.luggage },
   ];

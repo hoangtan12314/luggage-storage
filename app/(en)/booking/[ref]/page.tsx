@@ -58,21 +58,14 @@ export default async function BookingRequestPage(props: PageProps<"/booking/[ref
           <OrderSummary quote={priced} />
         </div>
 
-        {booking.notes && (
+        {booking.kind === "class" && booking.notes && (
           <div className={`${card} mt-4`}>
             <h2 className="font-display text-lg font-semibold tracking-tight">Your note</h2>
             <p className="text-cocoa-muted mt-1 text-sm whitespace-pre-line">{booking.notes}</p>
           </div>
         )}
 
-        {booking.kind === "tour" ? (
-          <div className={`${card} mt-4`}>
-            <h2 className="font-display text-lg font-semibold tracking-tight">Pickup</h2>
-            <p className="text-cocoa-muted mt-1 text-sm">
-              We’ll agree your pickup point with you on WhatsApp when we confirm.
-            </p>
-          </div>
-        ) : meetingPoint ? (
+        {meetingPoint ? (
           <div className="mt-4">
             <h2 className="font-display mb-2 text-lg font-semibold tracking-tight text-cocoa">Meeting point</h2>
             <MeetingPoint

@@ -1,11 +1,5 @@
 import type { MetadataRoute } from "next";
-import {
-  CLASS_TYPES,
-  isTourBookable,
-  SITE_URL,
-  TOURS,
-  VIETNAMESE_ENABLED,
-} from "@/lib/config";
+import { CLASS_TYPES, SITE_URL, VIETNAMESE_ENABLED } from "@/lib/config";
 
 /**
  * One entry per page per language, each with its own hreflang alternates
@@ -22,12 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...CLASS_TYPES.map((t) => ({
       en: `/classes/${t.slug}`,
       vi: `/vi/classes/${t.slug}`,
-    })),
-    { en: "/tours", vi: "/vi/tours" },
-    // "Coming soon" tours stay out until they have real details.
-    ...TOURS.filter(isTourBookable).map((t) => ({
-      en: `/tours/${t.slug}`,
-      vi: `/vi/tours/${t.slug}`,
     })),
   ];
 

@@ -112,6 +112,20 @@ Resend — Resend's test sender can only email the account owner), `NOTIFY_EMAIL
 `NEXT_PUBLIC_SITE_URL` (the confirm link is built from it). When testing locally run with
 `RESEND_API_KEY=` empty so emails are logged, not sent.
 
+### Google Sheet log
+
+Every request is also appended as a row to a Google Sheet (`lib/sheets.ts`), called from `finish()` in
+`lib/actions.ts` alongside the owner email (`Promise.allSettled`, so neither can fail the guest's submit —
+errors are only logged). It posts to a Google Apps Script web app (`scripts/google-sheet-webhook.gs`) bound to
+the sheet: no Google Cloud project or private key. Env vars `GOOGLE_SHEET_WEBHOOK_URL` and
+`GOOGLE_SHEET_WEBHOOK_SECRET` (must equal the script's `SECRET` property); unset = skipped. The columns are
+`SHEET_HEADERS` in `lib/sheets.ts` — the script writes the header row itself, so adding a column never needs a
+script change. The script formats text cells as plain text so guest-typed `=…` can't become a formula. Only the
+initial request is logged (status "Requested"); the owner's Confirm click does not update the row.
+Setup: create a Sheet → Extensions → Apps Script → paste the file → Project Settings → Script properties:
+`SECRET` → Deploy → New deployment → Web app (Execute as: Me, Access: Anyone) → copy the `/exec` URL → set both
+env vars in Vercel → redeploy.
+
 ### Payments — checkout is a reservation, not a charge
 
 The business collects payment in person, not online. `lib/payments/` (a mock

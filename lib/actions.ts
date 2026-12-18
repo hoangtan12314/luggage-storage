@@ -13,6 +13,7 @@ import { notificationProvider } from "./notifications";
 import { paymentProvider } from "./payments";
 import { quote, quoteClass, quoteRoom, InvalidRangeError } from "./pricing";
 import { generateRef } from "./reference";
+import { appendBookingToSheet } from "./sheets";
 import {
   classNotesSchema,
   classSelectionSchema,
@@ -298,13 +299,15 @@ async function createClassBooking(formData: FormData): Promise<CreateBookingStat
 async function finish(booking: Awaited<ReturnType<typeof createBookingRecord>>): Promise<never> {
   const token = signBookingToken(booking);
   const confirmUrl = token ? `${SITE_URL}/confirm/${token}` : null;
-  try {
-    const notified = await notificationProvider.notifyNewBooking(booking, confirmUrl);
-    if (!notified.ok) {
-      console.error("Booking notification failed:", notified.error);
-    }
-  } catch (err) {
-    console.error("Booking notification threw:", err);
-  }
+  // Email the owner and log the request to the Google Sheet side by side (neither
+  // may fail the guest's submit, and each reports its own error).
+  const [emailed, logged] = await Promise.allSettled([
+    notificationProvider.notifyNewBooking(booking, confirmUrl),
+    appendBookingToSheet(booking),
+  ]);
+  if (emailed.status === "rejected") console.error("Booking notification threw:", emailed.reason);
+  else if (!emailed.value.ok) console.error("Booking notification failed:", emailed.value.error);
+  if (logged.status === "rejected") console.error("Google Sheet logging threw:", logged.reason);
+  else if (!logged.value.ok) console.error("Google Sheet logging failed:", logged.value.error);
   redirect(token ? `/booking/${booking.ref}?t=${token}` : `/booking/${booking.ref}`);
 }
